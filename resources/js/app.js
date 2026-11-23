@@ -1,7 +1,11 @@
 import './bootstrap';
+import { fileGuard, fileGuards } from './file-guard';
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
+window.fileGuard = fileGuard;
+window.__fileGuards = fileGuards;
+
 Alpine.start();
 
 document.addEventListener('submit', (event) => {

@@ -1013,18 +1013,22 @@
                         </div>
                     </div>
                     <div class="form-row cols-2">
-                        <div class="field">
+                        <div class="field" x-data="fileGuard({ maxMb: 3, extensions: ['pdf', 'doc', 'docx'] })">
                             <label for="cv">CV (CV, Ijazah & Transkrip jadi 1 file) <span class="req">*</span></label>
                             <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx"
-                                   class="{{ $errors->has('cv') ? 'error' : '' }}" style="padding:8px 10px;">
-                            <p style="font-size:11px;color:#8a948f;margin-top:4px;">Format PDF/DOC/DOCX, maks. 3 MB</p>
+                                   class="{{ $errors->has('cv') ? 'error' : '' }}" style="padding:8px 10px;"
+                                   @change="check($event)" :class="{ error: message !== '' }">
+                            <p style="font-size:11px;color:#8a948f;margin-top:4px;" x-show="message === ''">Format PDF/DOC/DOCX, maks. 3 MB</p>
+                            <p class="field-error" x-show="message !== ''" x-text="message" x-cloak></p>
                             @error('cv')<p class="field-error">{{ $message }}</p>@enderror
                         </div>
-                        <div class="field">
+                        <div class="field" x-data="fileGuard({ maxMb: 3, extensions: ['jpg', 'jpeg', 'png', 'pdf'] })">
                             <label for="str_sip">STR/SIP/STRA/STRTTK</label>
                             <input id="str_sip" name="str_sip" type="file" accept=".jpg,.jpeg,.png,.pdf"
-                                   class="{{ $errors->has('str_sip') ? 'error' : '' }}" style="padding:8px 10px;">
-                            <p style="font-size:11px;color:#8a948f;margin-top:4px;">Format JPG/PNG/PDF, maks. 3 MB</p>
+                                   class="{{ $errors->has('str_sip') ? 'error' : '' }}" style="padding:8px 10px;"
+                                   @change="check($event)" :class="{ error: message !== '' }">
+                            <p style="font-size:11px;color:#8a948f;margin-top:4px;" x-show="message === ''">Format JPG/PNG/PDF, maks. 3 MB</p>
+                            <p class="field-error" x-show="message !== ''" x-text="message" x-cloak></p>
                             @error('str_sip')<p class="field-error">{{ $message }}</p>@enderror
                         </div>
                     </div>
@@ -1263,6 +1267,7 @@ function applyWizard() {
             this.step = 1;
             this.isFreshGraduate = false;
             document.getElementById('apply-form').reset();
+            window.__fileGuards.forEach((guard) => guard.reset());
             Object.values(window.__adjRegistry).forEach(comp => { comp.items = []; });
             this.clearStepErrors();
             this.scrollTop();
@@ -1405,6 +1410,15 @@ function applyWizard() {
         },
 
         submitForm() {
+            const invalidFile = window.__fileGuards.find((guard) => guard.message !== '');
+            if (invalidFile) {
+                this.step = 8;
+                this.$nextTick(() => {
+                    invalidFile.$el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+                return;
+            }
+
             this._submitting = true;
             this._clear();
             document.getElementById('apply-form').submit();
