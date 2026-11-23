@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\TemplatedMail;
 use App\Models\EmailTemplate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class EmailNotificationService
@@ -20,6 +21,11 @@ class EmailNotificationService
         $template = EmailTemplate::where('key', $key)->first();
 
         if (! $template) {
+            Log::warning('Email template not found; notification skipped.', [
+                'template_key' => $key,
+                'to' => $toEmail,
+            ]);
+
             return;
         }
 
