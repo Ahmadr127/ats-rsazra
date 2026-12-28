@@ -2,6 +2,7 @@
     title="Tes Kompetensi - {{ $submission->application->vacancy->judul_posisi }}"
     heading="Tes Kompetensi"
     position="{{ $submission->application->vacancy->judul_posisi }}"
+    :protect="true"
 >
     @if ($submission->isSubmitted())
         <div class="mx-auto w-full max-w-2xl" x-data="{ showToast: true }">

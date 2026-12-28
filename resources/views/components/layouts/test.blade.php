@@ -1,4 +1,4 @@
-@props(['title' => 'Tes - RS Azra', 'heading' => 'Tes', 'position' => null, 'meta' => null])
+@props(['title' => 'Tes - RS Azra', 'heading' => 'Tes', 'position' => null, 'meta' => null, 'protect' => false])
 
 <!DOCTYPE html>
 <html lang="id">
@@ -8,6 +8,30 @@
     <title>{{ $title }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($protect)
+        <style>
+            body {
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+                -webkit-touch-callout: none;
+            }
+
+            input,
+            textarea,
+            select {
+                -webkit-user-select: text;
+                -moz-user-select: text;
+                -ms-user-select: text;
+                user-select: text;
+            }
+
+            img {
+                -webkit-user-drag: none;
+            }
+        </style>
+    @endif
 </head>
 <body class="min-h-screen bg-paper text-ink antialiased">
     <header class="sticky top-0 z-50 w-full border-b border-line bg-white">
@@ -28,5 +52,70 @@
         {{ $slot }}
     </main>
 
+    @if ($protect)
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const isEditableTarget = function (target) {
+                    if (!(target instanceof Element)) {
+                        return false;
+                    }
+
+                    if (target.closest('input, textarea, select, [contenteditable="true"]')) {
+                        return true;
+                    }
+
+                    return Boolean(target.closest('[role="textbox"]'));
+                };
+
+                document.addEventListener('contextmenu', function (event) {
+                    if (!isEditableTarget(event.target)) {
+                        event.preventDefault();
+                    }
+                });
+
+                document.addEventListener('copy', function (event) {
+                    if (!isEditableTarget(event.target)) {
+                        event.preventDefault();
+                    }
+                });
+
+                document.addEventListener('cut', function (event) {
+                    if (!isEditableTarget(event.target)) {
+                        event.preventDefault();
+                    }
+                });
+
+                document.addEventListener('dragstart', function (event) {
+                    if (!isEditableTarget(event.target)) {
+                        event.preventDefault();
+                    }
+                });
+
+                document.addEventListener('selectstart', function (event) {
+                    if (!isEditableTarget(event.target)) {
+                        event.preventDefault();
+                    }
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (isEditableTarget(event.target)) {
+                        return;
+                    }
+
+                    const key = (event.key || '').toLowerCase();
+                    const blockedCombos = (
+                        (event.ctrlKey && ['c', 'x', 'a', 's', 'p', 'u'].includes(key)) ||
+                        (event.metaKey && ['c', 'x', 'a', 's', 'p'].includes(key)) ||
+                        (event.ctrlKey && event.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+                        key === 'f12'
+                    );
+
+                    if (blockedCombos) {
+                        event.preventDefault();
+                    }
+                });
+            });
+        </script>
+    @endif
 </body>
 </html>
