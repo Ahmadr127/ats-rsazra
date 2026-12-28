@@ -33,6 +33,7 @@ use App\Http\Controllers\QuestionBankTemplateImportController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RolePermissionController;
+use App\Http\Controllers\SikoTestController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\TestController;
@@ -59,6 +60,9 @@ Route::post('/tes-disc/{token}', [DiscTestController::class, 'submit'])->name('t
 
 Route::get('/tes-mbti/{token}', [MbtiTestController::class, 'show'])->name('tes-mbti.show')->middleware('throttle:token-access');
 Route::post('/tes-mbti/{token}', [MbtiTestController::class, 'submit'])->name('tes-mbti.submit')->middleware('throttle:public-submit');
+
+Route::get('/tes-siko/{token}', [SikoTestController::class, 'show'])->name('tes-siko.show')->middleware('throttle:token-access');
+Route::post('/tes-siko/{token}', [SikoTestController::class, 'submit'])->name('tes-siko.submit')->middleware('throttle:public-submit');
 
 Route::middleware('throttle:public-browse')->group(function () {
     Route::get('/karier', [CareerController::class, 'index'])->name('karier.index');
@@ -128,6 +132,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/lowongan/{lowongan}/lamaran/{application}/gagal', [ApplicationPipelineController::class, 'fail'])->scopeBindings()->name('lowongan.lamaran.gagal');
     Route::post('/lowongan/{lowongan}/lamaran/{application}/tes-disc/kirim', [ApplicationPipelineController::class, 'sendDiscLink'])->scopeBindings()->name('lowongan.lamaran.tes-disc.kirim');
     Route::post('/lowongan/{lowongan}/lamaran/{application}/tes-mbti/kirim', [ApplicationPipelineController::class, 'sendMbtiLink'])->scopeBindings()->name('lowongan.lamaran.tes-mbti.kirim');
+    Route::post('/lowongan/{lowongan}/lamaran/{application}/tes-siko/kirim', [ApplicationPipelineController::class, 'sendSikoLink'])->scopeBindings()->name('lowongan.lamaran.siko-test.kirim');
 
     Route::post('/lowongan/{lowongan}/skrining/{application}/keputusan', [CvScreeningController::class, 'decide'])->scopeBindings()->name('lowongan.skrining.keputusan');
 

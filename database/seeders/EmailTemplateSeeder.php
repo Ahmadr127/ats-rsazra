@@ -47,6 +47,12 @@ class EmailTemplateSeeder extends Seeder
                 'isi' => "Yth. {nama_kandidat},\n\nTes MBTI untuk posisi {judul_lowongan} di RS Azra telah tersedia.\n\nSilakan kerjakan tes melalui tautan berikut:\n{link_tes}\n\nCatatan dari HR:\n{catatan}\n\nSetelah selesai, unggah bukti hasil tes melalui halaman berikut:\n{link_upload}\n\nAnda dapat mengunggah 1–5 gambar bukti (JPG, JPEG, PNG, atau WEBP) dengan ukuran maksimal 5 MB per gambar. Setelah bukti dikirim, proses seleksi akan dilanjutkan secara otomatis.\n\nSalam,\nTim HR RS Azra",
             ],
             [
+                'key' => 'siko_test_tersedia',
+                'deskripsi' => 'Dikirim ke kandidat saat Admin HR mengirim link Siko Test',
+                'subjek' => 'Siko Test — {judul_lowongan}',
+                'isi' => "Yth. {nama_kandidat},\n\nSiko Test untuk posisi {judul_lowongan} di RS Azra telah tersedia.\n\nSilakan kerjakan tes melalui tautan berikut:\n\nLink 1:\n{link_1}\n\nLink 2:\n{link_2}\n\nCatatan dari HR:\n{catatan}\n\nSetelah selesai, unggah bukti hasil tes untuk masing-masing link melalui halaman berikut:\n{link_upload}\n\nAnda dapat mengunggah 1–5 gambar bukti per link (JPG, JPEG, PNG, atau WEBP) dengan ukuran maksimal 5 MB per gambar. Setelah kedua bukti dikirim, proses seleksi akan dilanjutkan secara otomatis.\n\nSalam,\nTim HR RS Azra",
+            ],
+            [
                 'key' => 'wawancara_dijadwalkan',
                 'deskripsi' => 'Dikirim ke kandidat saat wawancara dijadwalkan',
                 'subjek' => 'Undangan Wawancara — {judul_lowongan}',
@@ -72,9 +78,9 @@ class EmailTemplateSeeder extends Seeder
             ],
             [
                 'key' => 'instruksi_mcu',
-                'deskripsi' => 'Dikirim ke kandidat dengan instruksi pemeriksaan kesehatan (MCU)',
+                'deskripsi' => 'Dikirim ke kandidat dengan instruksi pemeriksaan kesehatan (MCU) beserta surat pengantar',
                 'subjek' => 'Instruksi Medical Check-Up (MCU) — {judul_lowongan}',
-                'isi' => "Yth. {nama_kandidat},\n\nSebagai bagian dari proses rekrutmen untuk posisi {judul_lowongan}, Anda diwajibkan mengikuti pemeriksaan kesehatan (MCU).\n\nDetail MCU:\nTanggal & Waktu: {jadwal_mcu}\nLokasi: {lokasi_mcu}\n\nMohon hadir tepat waktu. Jika ada kendala, segera hubungi tim HR kami.\n\nPantau status lamaran Anda di:\n{link_status}\n\nSalam,\nTim HR RS Azra",
+                'isi' => "Yth. {nama_kandidat},\n\nSebagai bagian dari proses rekrutmen untuk posisi {judul_lowongan}, Anda diwajibkan mengikuti pemeriksaan kesehatan (MCU).\n\nDetail MCU:\nTanggal & Waktu: {jadwal_mcu}\nLokasi: {lokasi_mcu}\n\nSurat pengantar MCU terlampir pada email ini. Harap bawa surat pengantar saat pelaksanaan MCU.\n\nMohon hadir tepat waktu. Jika ada kendala, segera hubungi tim HR kami.\n\nPantau status lamaran Anda di:\n{link_status}\n\nSalam,\nTim HR RS Azra",
             ],
             [
                 'key' => 'undangan_onboarding',

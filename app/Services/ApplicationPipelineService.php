@@ -7,6 +7,7 @@ use App\Models\Application;
 use App\Models\ApplicationStage;
 use App\Models\DiscSubmission;
 use App\Models\MbtiSubmission;
+use App\Models\SikoSubmission;
 use App\Models\TestSubmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -107,8 +108,19 @@ class ApplicationPipelineService
             return;
         }
 
+        if ($nextStage?->key === 'siko_test') {
+            SikoSubmission::firstOrCreate(
+                ['application_id' => $application->id],
+                ['token' => Str::uuid()->toString()],
+            );
+
+            // Admin HR sends the external test link manually via the pipeline panel.
+            return;
+        }
+
         $wawancaraStages = ['wawancara_user', 'wawancara_manajer_hr', 'wawancara_direktur'];
-        $silentStages = ['mcu', 'onboarding', ...$wawancaraStages];
+        $penjadwalanStages = ['penjadwalan_wawancara_user', 'penjadwalan_wawancara_manajer_hr', 'penjadwalan_wawancara_direktur'];
+        $silentStages = ['mcu', 'onboarding', ...$wawancaraStages, ...$penjadwalanStages];
 
         if ($nextStage === null || in_array($nextStage->key, $silentStages, true)) {
             return;
@@ -149,20 +161,48 @@ class ApplicationPipelineService
     }
 
     /**
-     * External DISC/MBTI stages may only advance after the candidate uploads proof.
+     * External test stages may only advance after the candidate uploads proof.
      */
     private function guardExternalTestProof(Application $application, ApplicationStage $currentStage): void
     {
-        if (! in_array($currentStage->key, ['tes_disc', 'tes_mbti'], true)) {
+        $this->guardSchedulingStage($application, $currentStage);
+
+        if (! in_array($currentStage->key, ['tes_disc', 'tes_mbti', 'siko_test'], true)) {
             return;
         }
 
-        $submission = $currentStage->key === 'tes_disc'
-            ? $application->discSubmission()->first()
-            : $application->mbtiSubmission()->first();
+        $submission = match ($currentStage->key) {
+            'tes_disc' => $application->discSubmission()->first(),
+            'tes_mbti' => $application->mbtiSubmission()->first(),
+            'siko_test' => $application->sikoSubmission()->first(),
+            default => null,
+        };
 
         if (! $submission?->proof_uploaded_at || ! $submission->hasProof()) {
             throw new \RuntimeException('Bukti tes wajib diunggah sebelum tahap ini dapat dilanjutkan.');
+        }
+    }
+
+    /**
+     * Scheduling stages are advanced by the scheduling flow, not by manual "Lanjut".
+     */
+    private function guardSchedulingStage(Application $application, ApplicationStage $currentStage): void
+    {
+        $targetKey = match ($currentStage->key) {
+            'penjadwalan_wawancara_user' => 'wawancara_user',
+            'penjadwalan_wawancara_manajer_hr' => 'wawancara_manajer_hr',
+            'penjadwalan_wawancara_direktur' => 'wawancara_direktur',
+            default => null,
+        };
+
+        if (! $targetKey) {
+            return;
+        }
+
+        $target = $application->stages()->where('key', $targetKey)->first();
+
+        if (! $target?->jadwal) {
+            throw new \RuntimeException('Jadwal wawancara harus diisi terlebih dahulu sebelum tahap penjadwalan dapat dilanjutkan.');
         }
     }
 

@@ -5,6 +5,7 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -19,12 +20,24 @@ class TemplatedMail extends Mailable implements ShouldQueue
 
     public string $key;
 
-    public function __construct(string $emailSubject, string $body, string $key)
+    /** @var array<int, array{disk: string, path: string, name: string|null, mime: string|null}> */
+    public array $attachmentPayloads;
+
+    /**
+     * @param  array<int, array{disk?: string, path: string, name?: string|null, mime?: string|null}>  $attachments
+     */
+    public function __construct(string $emailSubject, string $body, string $key, array $attachments = [])
     {
         $this->subject = $emailSubject;
         $this->body = $body;
         $this->bodyHtml = self::linkify($body);
         $this->key = $key;
+        $this->attachmentPayloads = array_values(array_map(fn (array $attachment): array => [
+            'disk' => $attachment['disk'] ?? 'public',
+            'path' => $attachment['path'],
+            'name' => $attachment['name'] ?? null,
+            'mime' => $attachment['mime'] ?? null,
+        ], $attachments));
     }
 
     public function envelope(): Envelope
@@ -35,6 +48,26 @@ class TemplatedMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(view: 'emails.templated');
+    }
+
+    /**
+     * @return array<int, Attachment>
+     */
+    public function attachments(): array
+    {
+        return array_map(function (array $attachment): Attachment {
+            $file = Attachment::fromStorageDisk($attachment['disk'], $attachment['path']);
+
+            if ($attachment['name']) {
+                $file = $file->as($attachment['name']);
+            }
+
+            if ($attachment['mime']) {
+                $file = $file->withMime($attachment['mime']);
+            }
+
+            return $file;
+        }, $this->attachmentPayloads);
     }
 
     /**

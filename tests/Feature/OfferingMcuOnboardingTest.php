@@ -267,6 +267,7 @@ class OfferingMcuOnboardingTest extends TestCase
         $response = $this->actingAs($admin)->post(route('lowongan.mcu.jadwal', [$vacancy, $application]), [
             'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
             'lokasi' => 'RS Azra Lt. 2',
+            'surat_pengantar' => UploadedFile::fake()->create('surat-pengantar.pdf', 100, 'application/pdf'),
         ]);
 
         $response->assertRedirect(route('lowongan.pipeline', $vacancy));
@@ -287,11 +288,13 @@ class OfferingMcuOnboardingTest extends TestCase
         $this->actingAs($admin)->post(route('lowongan.mcu.jadwal', [$vacancy, $application]), [
             'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
             'lokasi' => 'RS Azra Lt. 2',
+            'surat_pengantar' => UploadedFile::fake()->create('surat-pengantar.pdf', 100, 'application/pdf'),
         ]);
 
         $response = $this->actingAs($admin)->post(route('lowongan.mcu.jadwal', [$vacancy, $application]), [
             'jadwal' => now()->addDays(5)->format('Y-m-d\TH:i'),
             'lokasi' => 'Lokasi Lain',
+            'surat_pengantar' => UploadedFile::fake()->create('surat-pengantar-2.pdf', 100, 'application/pdf'),
         ]);
 
         $response->assertSessionHasErrors('jadwal');
@@ -306,7 +309,7 @@ class OfferingMcuOnboardingTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('lowongan.mcu.jadwal', [$vacancy, $application]), []);
 
-        $response->assertSessionHasErrors(['jadwal', 'lokasi']);
+        $response->assertSessionHasErrors(['jadwal', 'lokasi', 'surat_pengantar']);
     }
 
     public function test_mcu_lulus_advances_candidate_to_onboarding(): void

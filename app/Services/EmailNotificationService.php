@@ -14,8 +14,9 @@ class EmailNotificationService
      * @param  string  $key  Template key (e.g. 'lamaran_diterima')
      * @param  string  $toEmail  Recipient email address
      * @param  array<string, string>  $payload  Placeholder values keyed by placeholder name (e.g. ['nama_kandidat' => 'Budi'])
+     * @param  array<int, array{disk?: string, path: string, name?: string|null, mime?: string|null}>  $attachments
      */
-    public function dispatch(string $key, string $toEmail, array $payload = []): void
+    public function dispatch(string $key, string $toEmail, array $payload = [], array $attachments = []): void
     {
         $template = EmailTemplate::where('key', $key)->first();
 
@@ -26,7 +27,7 @@ class EmailNotificationService
         $subject = $this->render($template->subjek, $payload);
         $body = $this->render($template->isi, $payload);
 
-        Mail::to($toEmail)->queue(new TemplatedMail($subject, $body, $key));
+        Mail::to($toEmail)->queue(new TemplatedMail($subject, $body, $key, $attachments));
     }
 
     /**

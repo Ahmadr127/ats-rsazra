@@ -309,6 +309,23 @@ class ReportingDashboardTest extends TestCase
             ->assertSee('Tanggal Masuk');
     }
 
+    public function test_application_list_links_to_pipeline_using_vacancy_slug(): void
+    {
+        $this->seedStages();
+        $admin = User::factory()->hrAdmin()->create();
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'onboarding']);
+        $application = $this->makeApplication($vacancy);
+
+        $pipelineUrl = route('lowongan.pipeline.show', [$vacancy, $application]);
+
+        $this->actingAs($admin)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee($pipelineUrl, false)
+            ->assertDontSee('/lowongan/'.$vacancy->id.'/pipeline/'.$application->id, false);
+
+        $this->actingAs($admin)->get($pipelineUrl)->assertOk();
+    }
+
     public function test_application_list_is_paginated(): void
     {
         $this->seedStages();

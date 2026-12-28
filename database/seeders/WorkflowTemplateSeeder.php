@@ -12,15 +12,21 @@ class WorkflowTemplateSeeder extends Seeder
     {
         $allKeys = [
             'lamaran', 'skrining_cv_hr', 'skrining_cv_user',
-            'tes_kompetensi', 'wawancara_user', 'wawancara_manajer_hr',
-            'wawancara_direktur', 'tes_disc', 'tes_mbti', 'surat_penawaran', 'mcu', 'onboarding',
+            'tes_kompetensi',
+            'penjadwalan_wawancara_user', 'wawancara_user',
+            'penjadwalan_wawancara_manajer_hr', 'wawancara_manajer_hr',
+            'penjadwalan_wawancara_direktur', 'wawancara_direktur',
+            'siko_test', 'surat_penawaran', 'mcu', 'onboarding',
         ];
 
-        $staffKeys = array_values(array_filter($allKeys, fn ($k) => $k !== 'wawancara_direktur'));
+        $staffKeys = array_values(array_filter(
+            $allKeys,
+            fn ($k) => ! in_array($k, ['penjadwalan_wawancara_direktur', 'wawancara_direktur']),
+        ));
 
         $headUnitKeys = array_values(array_filter(
             $allKeys,
-            fn ($k) => ! in_array($k, ['skrining_cv_user', 'wawancara_user']),
+            fn ($k) => ! in_array($k, ['skrining_cv_user', 'penjadwalan_wawancara_user', 'wawancara_user']),
         ));
 
         $templates = [

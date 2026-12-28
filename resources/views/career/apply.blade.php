@@ -13,7 +13,7 @@
         .apply-wrap { padding-left: 32px; padding-right: 32px; }
     }
     .apply-back {
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 11px; text-transform: uppercase;
         letter-spacing: 0.1em; color: #5a6864;
         text-decoration: none;
@@ -46,7 +46,7 @@
     }
     .apply-back:hover { color: rgb(0,119,116); }
     .apply-title {
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-weight: 700; font-size: 20px;
         letter-spacing: -0.01em; margin: 0 0 2px; color: #0d1614;
     }
@@ -100,7 +100,7 @@
 
     /* Section headings */
     .form-section-h {
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 11px; text-transform: uppercase;
         letter-spacing: 0.1em; font-weight: 600;
         color: #0d1614; margin: 0 0 20px;
@@ -122,7 +122,7 @@
     .field {}
     .field label {
         display: block;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 12px; text-transform: uppercase;
         letter-spacing: 0.06em; color: #5a6864; font-weight: 600;
         margin-bottom: 6px;
@@ -134,7 +134,7 @@
         background: #fff;
         padding: 10px 12px;
         font-size: 14px; color: #0d1614;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         outline: none;
         transition: border-color 0.15s;
         border-radius: 10px;
@@ -166,7 +166,7 @@
         background: #f7f6f1;
     }
     .adj-item-num {
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 10px; text-transform: uppercase;
         letter-spacing: 0.06em; color: #8a948f; margin-bottom: 14px;
     }
@@ -181,7 +181,7 @@
         padding: 9px 16px;
         border: 1px dashed #0d1614;
         background: none; cursor: pointer;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 11px; text-transform: uppercase;
         letter-spacing: 0.08em; color: #2a3835;
         transition: border-color 0.15s, color 0.15s;
@@ -208,7 +208,7 @@
         border: 1px solid #d9ddd9;
         background: white; color: #0d1614;
         font-size: 14px; font-weight: 600; cursor: pointer;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         transition: border-color 0.15s;
         border-radius: 10px;
     }
@@ -218,7 +218,7 @@
         padding: 11px 24px;
         background: rgb(0,119,116); color: white;
         border: none; font-size: 14px; font-weight: 600;
-        cursor: pointer; font-family: "Inter", system-ui, sans-serif;
+        cursor: pointer; font-family: "Helvetica", Arial, system-ui, sans-serif;
         transition: background 0.15s;
         border-radius: 10px;
     }
@@ -233,13 +233,13 @@
     .sidebar-card-h {
         /*background: #0d1614; color: #fff;*/
         padding: 14px 18px;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 11px; text-transform: uppercase;
         letter-spacing: 0.1em; font-weight: 600;
     }
     .sidebar-body { padding: 18px; }
     .sidebar-pos {
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 17px; font-weight: 500; color: #0d1614;
         margin-bottom: 4px;
     }
@@ -255,12 +255,12 @@
         display: flex; align-items: center; gap: 10px;
         font-size: 13px; color: #8a948f;
         padding: 6px 0; border-bottom: 1px solid #efede5;
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
     }
     .step-list-item.active { color: #0d1614; font-weight: 600; }
     .step-list-item.done { color: var(--color-secondary); }
     .step-list-num {
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "Helvetica", Arial, system-ui, sans-serif;
         font-size: 10px; width: 20px; text-align: center;
         flex-shrink: 0;
     }
@@ -730,34 +730,34 @@
                         </button>
                     </div>
 
-                    <h3 style="font-size:13px;font-weight:600;color:#0d1614;margin:28px 0 6px;">Pendidikan Informal <span style="color:#b54327;">*</span></h3>
-                    <p class="form-section-sub">Pelatihan, kursus, seminar. Wajib minimal 1.</p>
+                    <h3 style="font-size:13px;font-weight:600;color:#0d1614;margin:28px 0 6px;">Pendidikan Informal</h3>
+                    <p class="form-section-sub">Pelatihan, kursus, seminar. Opsional, tapi jika diisi sebagian wajib lengkap.</p>
                     @error('informal_educations')<p class="field-error" style="margin-bottom:12px;">{{ $message }}</p>@enderror
-                    <div class="adj-section" x-data="adjSection('informal_educations', @js(old('informal_educations', [[]])))">
+                    <div class="adj-section" x-data="adjSection('informal_educations', @js(old('informal_educations', [])))">
                         <template x-for="(item, idx) in items" :key="idx">
                             <div class="adj-item">
                                 <div class="adj-item-num">Pendidikan Informal <span x-text="idx+1"></span></div>
-                                <button type="button" class="adj-remove" x-show="items.length > 1" @click="remove(idx)">&times;</button>
+                                <button type="button" class="adj-remove" @click="remove(idx)">&times;</button>
                                 <div class="form-row cols-2">
-                                    <div class="field"><label>Nama Pendidikan <span class="req">*</span></label>
+                                    <div class="field"><label>Nama Pendidikan</label>
                                         <input :name="`informal_educations[${idx}][nama]`" type="text" x-model="item.nama" :class="{ error: hasFieldError('informal_educations', idx, 'nama') }">
                                         <p class="field-error" x-show="hasFieldError('informal_educations', idx, 'nama')" x-text="fieldError('informal_educations', idx, 'nama')"></p>
                                     </div>
-                                    <div class="field"><label>Topik <span class="req">*</span></label>
+                                    <div class="field"><label>Topik</label>
                                         <input :name="`informal_educations[${idx}][topik]`" type="text" x-model="item.topik" :class="{ error: hasFieldError('informal_educations', idx, 'topik') }">
                                         <p class="field-error" x-show="hasFieldError('informal_educations', idx, 'topik')" x-text="fieldError('informal_educations', idx, 'topik')"></p>
                                     </div>
                                 </div>
                                 <div class="form-row cols-3">
-                                    <div class="field"><label>Periode Mulai <span class="req">*</span></label>
+                                    <div class="field"><label>Periode Mulai</label>
                                         <input :name="`informal_educations[${idx}][periode_mulai]`" type="date" x-model="item.periode_mulai" :class="{ error: hasFieldError('informal_educations', idx, 'periode_mulai') }">
                                         <p class="field-error" x-show="hasFieldError('informal_educations', idx, 'periode_mulai')" x-text="fieldError('informal_educations', idx, 'periode_mulai')"></p>
                                     </div>
-                                    <div class="field"><label>Periode Selesai <span class="req">*</span></label>
+                                    <div class="field"><label>Periode Selesai</label>
                                         <input :name="`informal_educations[${idx}][periode_selesai]`" type="date" x-model="item.periode_selesai" :class="{ error: hasFieldError('informal_educations', idx, 'periode_selesai') }">
                                         <p class="field-error" x-show="hasFieldError('informal_educations', idx, 'periode_selesai')" x-text="fieldError('informal_educations', idx, 'periode_selesai')"></p>
                                     </div>
-                                    <div class="field"><label>Penyelenggara <span class="req">*</span></label>
+                                    <div class="field"><label>Penyelenggara</label>
                                         <input :name="`informal_educations[${idx}][penyelenggara]`" type="text" x-model="item.penyelenggara" :class="{ error: hasFieldError('informal_educations', idx, 'penyelenggara') }">
                                         <p class="field-error" x-show="hasFieldError('informal_educations', idx, 'penyelenggara')" x-text="fieldError('informal_educations', idx, 'penyelenggara')"></p>
                                     </div>
@@ -847,7 +847,7 @@
                 <div class="step-panel" :class="{ active: step === 5 }">
                     <h2 class="form-section-h">V. Pengalaman Kerja</h2>
                     <div class="field" style="margin-bottom:20px;">
-                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;font-family:'Inter',system-ui,sans-serif;">
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;font-family:'Helvetica',Arial,system-ui,sans-serif;">
                             <input type="checkbox" name="is_fresh_graduate" value="1" x-model="isFreshGraduate" style="width:16px;height:16px;accent-color:rgb(0,119,116);">
                             Saya adalah Fresh Graduate (belum pernah bekerja)
                         </label>
@@ -987,10 +987,10 @@
                             <label>Pernah menderita sakit/kecelakaan serius? <span class="req">*</span></label>
                             @error('pernah_sakit_serius')<p class="field-error">{{ $message }}</p>@enderror
                             <div style="display:flex;gap:20px;margin-top:6px;">
-                                <label style="display:flex;align-items:center;gap:8px;font-family:'Inter',system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;cursor:pointer;">
+                                <label style="display:flex;align-items:center;gap:8px;font-family:'Helvetica',Arial,system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;cursor:pointer;">
                                     <input type="radio" name="pernah_sakit_serius" value="ya" x-model="pernahSakit" style="accent-color:rgb(0,119,116);"> Ya
                                 </label>
-                                <label style="display:flex;align-items:center;gap:8px;font-family:'Inter',system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;cursor:pointer;">
+                                <label style="display:flex;align-items:center;gap:8px;font-family:'Helvetica',Arial,system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;cursor:pointer;">
                                     <input type="radio" name="pernah_sakit_serius" value="tidak" x-model="pernahSakit" style="accent-color:rgb(0,119,116);"> Tidak
                                 </label>
                             </div>
@@ -1034,7 +1034,7 @@
                             @error('vaksinasi_covid')<p class="field-error">{{ $message }}</p>@enderror
                             <div style="display:flex;gap:20px;margin-top:6px;flex-wrap:wrap;">
                                 @foreach (['sudah_1' => 'Sudah 1 kali', 'sudah_2' => 'Sudah 2 kali', 'belum' => 'Belum pernah'] as $val => $lbl)
-                                <label style="display:flex;align-items:center;gap:8px;font-family:'Inter',system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;cursor:pointer;">
+                                <label style="display:flex;align-items:center;gap:8px;font-family:'Helvetica',Arial,system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;cursor:pointer;">
                                     <input type="radio" name="vaksinasi_covid" value="{{ $val }}" {{ old('vaksinasi_covid') === $val ? 'checked' : '' }} style="accent-color:rgb(0,119,116);"> {{ $lbl }}
                                 </label>
                                 @endforeach
@@ -1043,15 +1043,16 @@
                     </div>
 
                     {{-- C. Akun Sosial Media --}}
-                    <h3 style="font-size:13px;font-weight:600;color:#0d1614;margin:28px 0 6px;">C. Akun Sosial Media</h3>
-                    <p class="form-section-sub">Opsional. Jika diisi sebagian, wajib lengkapi semua kolom.</p>
-                    <div class="adj-section" x-data="adjSection('social_media_accounts', @js(old('social_media_accounts', [])))">
+                    <h3 style="font-size:13px;font-weight:600;color:#0d1614;margin:28px 0 6px;">C. Akun Sosial Media <span style="color:#b54327;">*</span></h3>
+                    <p class="form-section-sub">Wajib minimal 1 akun. Jika diisi lebih dari satu, lengkapi semua kolom.</p>
+                    @error('social_media_accounts')<p class="field-error" style="margin-bottom:12px;">{{ $message }}</p>@enderror
+                    <div class="adj-section" x-data="adjSection('social_media_accounts', @js(old('social_media_accounts') ?: [[]]))">
                         <template x-for="(item, idx) in items" :key="idx">
                             <div class="adj-item">
                                 <div class="adj-item-num">Akun <span x-text="idx+1"></span></div>
-                                <button type="button" class="adj-remove" @click="remove(idx)">&times;</button>
+                                <button type="button" class="adj-remove" x-show="items.length > 1" @click="remove(idx)">&times;</button>
                                 <div class="form-row cols-2">
-                                    <div class="field"><label>Platform</label>
+                                    <div class="field"><label>Platform <span class="req">*</span></label>
                                         <select :name="`social_media_accounts[${idx}][platform]`" x-model="item.platform" :class="{ error: hasFieldError('social_media_accounts', idx, 'platform') }">
                                             <option value="">-- Pilih --</option>
                                             @foreach (['Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'Twitter/X', 'Lainnya'] as $platform)
@@ -1060,7 +1061,7 @@
                                         </select>
                                         <p class="field-error" x-show="hasFieldError('social_media_accounts', idx, 'platform')" x-text="fieldError('social_media_accounts', idx, 'platform')"></p>
                                     </div>
-                                    <div class="field"><label>Link / Username</label>
+                                    <div class="field"><label>Link / Username <span class="req">*</span></label>
                                         <input :name="`social_media_accounts[${idx}][link]`" type="text" x-model="item.link" placeholder="mis. https://instagram.com/username" :class="{ error: hasFieldError('social_media_accounts', idx, 'link') }">
                                         <p class="field-error" x-show="hasFieldError('social_media_accounts', idx, 'link')" x-text="fieldError('social_media_accounts', idx, 'link')"></p>
                                     </div>
@@ -1089,7 +1090,7 @@
                     {{-- D. Pernyataan --}}
                     <h3 style="font-size:13px;font-weight:600;color:#0d1614;margin:28px 0 14px;">D. Pernyataan</h3>
                     <div class="field">
-                        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;line-height:1.6;">
+                        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-family:'Helvetica',Arial,system-ui,sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:#0d1614;line-height:1.6;">
                             <input type="checkbox" name="pernyataan" value="1" {{ old('pernyataan') ? 'checked' : '' }}
                                    style="width:16px;height:16px;flex-shrink:0;margin-top:3px;accent-color:rgb(0,119,116);"
                                    class="{{ $errors->has('pernyataan') ? 'error' : '' }}">
@@ -1107,7 +1108,7 @@
                     </button>
                     <div x-show="step < 1" style="flex:1;"></div>
 
-                    <div class="step-counter" style="font-family:'Inter',monospace;font-size:11px;color:#8a948f;text-transform:uppercase;letter-spacing:.06em;">
+                    <div class="step-counter" style="font-family:'Helvetica',monospace;font-size:11px;color:#8a948f;text-transform:uppercase;letter-spacing:.06em;">
                         Langkah <span x-text="step"></span> dari 8
                     </div>
 

@@ -19,6 +19,35 @@ class StoreApplicationRequest extends FormRequest
     }
 
     /**
+     * Drop completely blank informal education rows so an accidentally added
+     * empty row does not trigger partial-fill validation errors.
+     */
+    protected function prepareForValidation(): void
+    {
+        $rows = $this->input('informal_educations');
+
+        if (! is_array($rows)) {
+            return;
+        }
+
+        $filled = array_values(array_filter($rows, function ($row): bool {
+            if (! is_array($row)) {
+                return false;
+            }
+
+            foreach ($row as $value) {
+                if ($value !== null && $value !== '') {
+                    return true;
+                }
+            }
+
+            return false;
+        }));
+
+        $this->merge(['informal_educations' => $filled]);
+    }
+
+    /**
      * Canonical map of wizard step number to the field-name prefixes that
      * belong to that step. Single source of truth shared by the per-step
      * validation endpoint and the blade error-step jump logic.
@@ -143,12 +172,12 @@ class StoreApplicationRequest extends FormRequest
             'achievements.*.nama_prestasi' => ['required_with:achievements.*.tahun', 'string', 'max:255'],
             'achievements.*.tahun' => ['required_with:achievements.*.nama_prestasi', 'integer', 'min:1900', 'max:2100'],
 
-            'informal_educations' => ['required', 'array', 'min:1'],
-            'informal_educations.*.nama' => ['required', 'string', 'max:255'],
-            'informal_educations.*.topik' => ['required', 'string', 'max:255'],
-            'informal_educations.*.periode_mulai' => ['required', 'date'],
-            'informal_educations.*.periode_selesai' => ['required', 'date', 'after_or_equal:informal_educations.*.periode_mulai'],
-            'informal_educations.*.penyelenggara' => ['required', 'string', 'max:255'],
+            'informal_educations' => ['nullable', 'array'],
+            'informal_educations.*.nama' => ['required_with:informal_educations.*.topik,informal_educations.*.periode_mulai,informal_educations.*.periode_selesai,informal_educations.*.penyelenggara', 'string', 'max:255'],
+            'informal_educations.*.topik' => ['required_with:informal_educations.*.nama,informal_educations.*.periode_mulai,informal_educations.*.periode_selesai,informal_educations.*.penyelenggara', 'string', 'max:255'],
+            'informal_educations.*.periode_mulai' => ['required_with:informal_educations.*.nama,informal_educations.*.topik,informal_educations.*.periode_selesai,informal_educations.*.penyelenggara', 'date'],
+            'informal_educations.*.periode_selesai' => ['required_with:informal_educations.*.nama,informal_educations.*.topik,informal_educations.*.periode_mulai,informal_educations.*.penyelenggara', 'date', 'after_or_equal:informal_educations.*.periode_mulai'],
+            'informal_educations.*.penyelenggara' => ['required_with:informal_educations.*.nama,informal_educations.*.topik,informal_educations.*.periode_mulai,informal_educations.*.periode_selesai', 'string', 'max:255'],
 
             'language_skills' => ['nullable', 'array'],
             'language_skills.*.nama_bahasa' => ['required_with:language_skills.*.berbicara', 'string', 'max:100'],
@@ -194,9 +223,9 @@ class StoreApplicationRequest extends FormRequest
             'kesiapan_kerja' => ['required', 'string', 'max:2000'],
             'str_sip' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:3072'],
             'vaksinasi_covid' => ['required', Rule::in(['sudah_1', 'sudah_2', 'belum'])],
-            'social_media_accounts' => ['nullable', 'array'],
-            'social_media_accounts.*.platform' => ['required_with:social_media_accounts.*.link', 'string', Rule::in(['Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'Twitter/X', 'Lainnya'])],
-            'social_media_accounts.*.link' => ['required_with:social_media_accounts.*.platform', 'string', 'max:500'],
+            'social_media_accounts' => ['required', 'array', 'min:1'],
+            'social_media_accounts.*.platform' => ['required', 'string', Rule::in(['Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'Twitter/X', 'Lainnya'])],
+            'social_media_accounts.*.link' => ['required', 'string', 'max:500'],
             'sumber_informasi' => ['required', 'string', 'max:100'],
             'pernyataan' => ['accepted'],
         ];

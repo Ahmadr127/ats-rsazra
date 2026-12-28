@@ -229,6 +229,19 @@
                         'lowongan' => $lowongan,
                         'currentStage' => $currentStage,
                     ])
+                @elseif ($stageKey === 'siko_test')
+                    @include('vacancies.partials._aksi-siko-test', [
+                        'application' => $application,
+                        'lowongan' => $lowongan,
+                        'currentStage' => $currentStage,
+                    ])
+                @elseif (in_array($stageKey, ['penjadwalan_wawancara_user', 'penjadwalan_wawancara_manajer_hr', 'penjadwalan_wawancara_direktur']))
+                    @include('vacancies.partials._aksi-penjadwalan', [
+                        'application' => $application,
+                        'lowongan' => $lowongan,
+                        'currentStage' => $currentStage,
+                        'eligibleInterviewers' => $eligibleInterviewers,
+                    ])
                 @elseif (in_array($stageKey, ['wawancara_user', 'wawancara_manajer_hr', 'wawancara_direktur']))
                     @include('vacancies.partials._aksi-wawancara', [
                         'application' => $application,

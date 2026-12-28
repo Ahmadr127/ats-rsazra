@@ -31,21 +31,36 @@ class McuScheduleController extends Controller
             return back()->withErrors(['jadwal' => 'MCU sudah dijadwalkan sebelumnya.']);
         }
 
+        $suratPengantarPath = $request->file('surat_pengantar')->store("mcu-surat-pengantar/{$application->id}", 'public');
+
         $mcuStage->update([
-            'jadwal' => $request->input('jadwal'),
-            'lokasi' => $request->input('lokasi'),
+            'jadwal' => $request->validated('jadwal'),
+            'lokasi' => $request->validated('lokasi'),
+            'surat_pengantar_path' => $suratPengantarPath,
         ]);
 
         $mcuStage->refresh();
 
         try {
-            $this->emailNotificationService->dispatch('instruksi_mcu', $application->candidate->email, [
-                'nama_kandidat' => $application->candidate->nama_lengkap,
-                'judul_lowongan' => $application->vacancy->judul_posisi,
-                'jadwal_mcu' => $mcuStage->jadwal->translatedFormat('l, d F Y H:i'),
-                'lokasi_mcu' => $mcuStage->lokasi,
-                'link_status' => route('karier.lamaran.status', $application->token),
-            ]);
+            $this->emailNotificationService->dispatch(
+                'instruksi_mcu',
+                $application->candidate->email,
+                [
+                    'nama_kandidat' => $application->candidate->nama_lengkap,
+                    'judul_lowongan' => $application->vacancy->judul_posisi,
+                    'jadwal_mcu' => $mcuStage->jadwal->translatedFormat('l, d F Y H:i'),
+                    'lokasi_mcu' => $mcuStage->lokasi,
+                    'link_status' => route('karier.lamaran.status', $application->token),
+                ],
+                [
+                    [
+                        'disk' => 'public',
+                        'path' => $suratPengantarPath,
+                        'name' => 'Surat Pengantar MCU.pdf',
+                        'mime' => 'application/pdf',
+                    ],
+                ],
+            );
         } catch (\Throwable $e) {
             report($e);
         }

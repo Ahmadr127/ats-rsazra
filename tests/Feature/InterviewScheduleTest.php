@@ -110,8 +110,8 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $interviewer = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -145,8 +145,8 @@ class InterviewScheduleTest extends TestCase
         $assignedInterviewer = $this->makeUnitHead($unit);
         $otherUnitHead = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -172,8 +172,8 @@ class InterviewScheduleTest extends TestCase
         $manager = User::factory()->withRole(Role::HrManager)->create([]);
         $interviewer = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($manager)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -194,8 +194,8 @@ class InterviewScheduleTest extends TestCase
         $unit = Unit::factory()->create();
         $unitHead = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($unitHead)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -216,8 +216,8 @@ class InterviewScheduleTest extends TestCase
         $unit = Unit::factory()->create();
         $employee = $this->makeEmployee($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($employee)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -241,8 +241,8 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $wrongInterviewer = $this->makeUnitHead($otherUnit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -265,8 +265,8 @@ class InterviewScheduleTest extends TestCase
         $inactiveUser = User::factory()->withRole(Role::UnitHead)->create(['is_active' => false]);
         Employee::factory()->create(['user_id' => $inactiveUser->id, 'unit_id' => $unit->id]);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -286,7 +286,7 @@ class InterviewScheduleTest extends TestCase
 
         $admin = User::factory()->hrAdmin()->create();
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding']);
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding']);
         $application = $this->makeApplicationAtStage($vacancy, 'skrining_cv_hr');
 
         $response = $this->actingAs($admin)->post(
@@ -311,8 +311,8 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $interviewer = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -342,8 +342,8 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $unit = Unit::factory()->create();
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -361,8 +361,8 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $interviewer = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -387,8 +387,8 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $interviewer = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding'], $unit);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$vacancy, $application]),
@@ -418,8 +418,9 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $interviewer = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
         $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $application->stages()->where('key', 'penjadwalan_wawancara_user')->update(['status' => ApplicationStageStatus::Selesai]);
         $application->stages()->where('key', 'wawancara_user')->update([
             'jadwal' => now()->addDay(),
             'lokasi' => 'Ruang Lama',
@@ -448,9 +449,9 @@ class InterviewScheduleTest extends TestCase
 
         $admin = User::factory()->hrAdmin()->create();
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding']);
-        $otherVacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'wawancara_user', 'onboarding']);
-        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding']);
+        $otherVacancy = $this->createVacancyWithStages(['lamaran', 'skrining_cv_hr', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding']);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
 
         $response = $this->actingAs($admin)->post(
             route('lowongan.wawancara.jadwal', [$otherVacancy, $application]),
@@ -474,8 +475,9 @@ class InterviewScheduleTest extends TestCase
         $admin = User::factory()->hrAdmin()->create();
         $interviewer = $this->makeUnitHead($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
         $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $application->stages()->where('key', 'penjadwalan_wawancara_user')->update(['status' => ApplicationStageStatus::Selesai]);
 
         $application->stages()->where('key', 'wawancara_user')->update([
             'jadwal' => now()->addDays(2),
@@ -513,8 +515,9 @@ class InterviewScheduleTest extends TestCase
         $oldInterviewer = $this->makeUnitHead($unit);
         $newInterviewer = $this->makeEmployee($unit);
 
-        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
         $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $application->stages()->where('key', 'penjadwalan_wawancara_user')->update(['status' => ApplicationStageStatus::Selesai]);
 
         $jadwal = now()->addDays(3)->format('Y-m-d\TH:i');
 

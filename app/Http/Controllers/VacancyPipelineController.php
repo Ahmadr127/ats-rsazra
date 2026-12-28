@@ -101,6 +101,7 @@ class VacancyPipelineController extends Controller
             'testSubmission.snapshot',
             'discSubmission',
             'mbtiSubmission',
+            'sikoSubmission',
             'offeringLetter',
             'mcuResult',
             'onboardingResult',
@@ -158,13 +159,24 @@ class VacancyPipelineController extends Controller
                     'Tim Unit '.$lowongan->unit->nama,
                 ],
                 $currentStage->key === 'tes_kompetensi' => [$user->hasPermission(Permissions::TEST_DECIDE), 'Admin HR'],
-                $currentStage->key === 'tes_disc', $currentStage->key === 'tes_mbti' => [$user->hasPermission(Permissions::TEST_SEND_LINK), 'Admin HR'],
+                $currentStage->key === 'tes_disc', $currentStage->key === 'tes_mbti', $currentStage->key === 'siko_test' => [$user->hasPermission(Permissions::TEST_SEND_LINK), 'Admin HR'],
+                $currentStage->key === InterviewStageMap::SCHEDULE_USER => [$user->hasPermission(Permissions::INTERVIEW_SCHEDULE_USER), 'Admin HR / Manajer HR'],
+                $currentStage->key === InterviewStageMap::SCHEDULE_MANAGER => [$user->hasPermission(Permissions::INTERVIEW_SCHEDULE_MANAGER), 'Admin HR / Manajer HR'],
+                $currentStage->key === InterviewStageMap::SCHEDULE_DIRECTOR => [$user->hasPermission(Permissions::INTERVIEW_SCHEDULE_DIRECTOR), 'Admin HR / Manajer HR'],
                 $currentStage->key === 'wawancara_user' => [
-                    $user->hasPermission(Permissions::INTERVIEW_SCHEDULE) || ($currentStage->interviewer_id !== null && $currentStage->interviewer_id === $user->id),
-                    $currentStage->interviewer_id ? ($currentStage->interviewer?->name ?? 'Pewawancara') : 'Admin HR',
+                    ($currentStage->interviewer_id !== null && $currentStage->interviewer_id === $user->id)
+                        || $user->hasPermission(Permissions::INTERVIEW_RESCHEDULE)
+                        || $user->hasPermission(Permissions::INTERVIEW_DECIDE_USER),
+                    $currentStage->interviewer_id ? ($currentStage->interviewer?->name ?? 'Pewawancara') : 'Pewawancara (Kepala Unit)',
                 ],
-                $currentStage->key === InterviewStageMap::MANAGER => [$user->hasPermission(Permissions::INTERVIEW_DECIDE_MANAGER), 'Manajer HR'],
-                $currentStage->key === InterviewStageMap::DIRECTOR => [$user->hasPermission(Permissions::INTERVIEW_DECIDE_DIRECTOR), 'Direktur'],
+                $currentStage->key === InterviewStageMap::MANAGER => [
+                    $user->hasPermission(Permissions::INTERVIEW_DECIDE_MANAGER) || $user->hasPermission(Permissions::INTERVIEW_RESCHEDULE),
+                    'Manajer HR',
+                ],
+                $currentStage->key === InterviewStageMap::DIRECTOR => [
+                    $user->hasPermission(Permissions::INTERVIEW_DECIDE_DIRECTOR) || $user->hasPermission(Permissions::INTERVIEW_RESCHEDULE),
+                    'Direktur',
+                ],
                 $currentStage->key === 'surat_penawaran' => [$user->hasPermission(Permissions::OFFERING_MANAGE), 'Admin HR'],
                 $currentStage->key === 'mcu' => [$user->hasAnyPermission([Permissions::MCU_SCHEDULE, Permissions::MCU_DECIDE]), 'Admin HR'],
                 $currentStage->key === 'onboarding' => [$user->hasAnyPermission([Permissions::ONBOARDING_INVITE, Permissions::ONBOARDING_COMPLETE]), 'Admin HR'],
@@ -173,7 +185,7 @@ class VacancyPipelineController extends Controller
         }
 
         $eligibleInterviewers = collect();
-        if ($currentStage?->key === 'wawancara_user') {
+        if (in_array($currentStage?->key, [InterviewStageMap::SCHEDULE_USER, 'wawancara_user'], true)) {
             $deciderRoleIds = Permission::roleIdsWith(Permissions::INTERVIEW_DECIDE_USER);
             $eligibleInterviewers = User::where('is_active', true)
                 ->whereIn('role_id', $deciderRoleIds === [] ? [-1] : $deciderRoleIds)
@@ -215,6 +227,7 @@ class VacancyPipelineController extends Controller
             'testSubmission.snapshot',
             'discSubmission',
             'mbtiSubmission',
+            'sikoSubmission',
             'offeringLetter',
             'mcuResult.reviewer',
             'onboardingResult',

@@ -10,6 +10,7 @@ use App\Models\Vacancy;
 use App\Models\WorkflowTemplate;
 use App\Models\WorkflowTemplateSnapshot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class ApplicationStepValidationTest extends TestCase
@@ -96,14 +97,53 @@ class ApplicationStepValidationTest extends TestCase
         $this->validate($vacancy, $this->step1Payload())->assertOk();
     }
 
-    public function test_step3_requires_formal_and_informal_educations(): void
+    public function test_step3_requires_formal_education_but_informal_is_optional(): void
     {
         $this->seedStages();
         $vacancy = $this->publishedVacancy();
 
         $this->validate($vacancy, ['step' => 3])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['formal_educations', 'informal_educations']);
+            ->assertJsonValidationErrors(['formal_educations'])
+            ->assertJsonMissingValidationErrors(['informal_educations']);
+
+        $this->validate($vacancy, [
+            'step' => 3,
+            'formal_educations' => [
+                [
+                    'jenis_pendidikan' => 'd4_s1',
+                    'nama_sekolah' => 'Universitas Indonesia',
+                    'kota' => 'Depok',
+                    'tahun_lulus' => 2015,
+                ],
+            ],
+        ])->assertOk();
+    }
+
+    public function test_step8_requires_social_media_accounts(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->publishedVacancy();
+
+        $basePayload = [
+            'step' => 8,
+            'pernah_sakit_serius' => 'tidak',
+            'kesiapan_kerja' => 'Siap bekerja segera.',
+            'vaksinasi_covid' => 'sudah_2',
+            'sumber_informasi' => 'Instagram',
+            'pernyataan' => '1',
+        ];
+
+        $this->validate($vacancy, $basePayload)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['social_media_accounts', 'cv']);
+
+        $this->validate($vacancy, $basePayload + [
+            'cv' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
+            'social_media_accounts' => [
+                ['platform' => 'Instagram', 'link' => 'https://instagram.com/budi'],
+            ],
+        ])->assertOk();
     }
 
     public function test_step5_fresh_graduate_does_not_require_work_experiences(): void

@@ -12,6 +12,7 @@ use App\Models\Candidate;
 use App\Models\DiscSubmission;
 use App\Models\JobTemplate;
 use App\Models\MbtiSubmission;
+use App\Models\SikoSubmission;
 use App\Models\TestSubmission;
 use App\Models\User;
 use App\Models\Vacancy;
@@ -34,6 +35,7 @@ class DemoPipelineCaseSeeder extends Seeder
         'case-teskompetensi@demo.test',
         'case-disc@demo.test',
         'case-mbti@demo.test',
+        'case-siko@demo.test',
         'case-wuser@demo.test',
         'case-wmanajer@demo.test',
         'case-wdirektur@demo.test',
@@ -61,6 +63,7 @@ class DemoPipelineCaseSeeder extends Seeder
         $this->seedTestCompetencyCase($vacancy, $snapshotStages);
         $this->seedDiscCase($vacancy, $snapshotStages);
         $this->seedMbtiCase($vacancy, $snapshotStages);
+        $this->seedSikoCase($vacancy, $snapshotStages);
         $this->seedInterviewCases($vacancy, $snapshotStages);
         $this->seedMcuCase($vacancy, $snapshotStages);
         $this->seedCallbackFlow($vacancy, $snapshotStages, $jobTemplate->id);
@@ -77,6 +80,7 @@ class DemoPipelineCaseSeeder extends Seeder
                 $application->testSubmission?->delete();
                 $application->discSubmission?->delete();
                 $application->mbtiSubmission?->delete();
+                $application->sikoSubmission?->delete();
                 $application->delete();
             }
         }
@@ -187,6 +191,25 @@ class DemoPipelineCaseSeeder extends Seeder
             'token' => Str::uuid()->toString(),
             'link_tes' => 'https://mbti.example.test/asesmen/'.Str::uuid(),
             'catatan' => 'Kerjakan tes sesuai instruksi dan unggah bukti hasilnya.',
+            'sent_at' => now()->subMinutes(20),
+        ]);
+    }
+
+    private function seedSikoCase(Vacancy $vacancy, Collection $snapshotStages): void
+    {
+        if (! $snapshotStages->contains('key', 'siko_test')) {
+            return;
+        }
+
+        $candidate = $this->candidate('case-siko@demo.test', 'Kandidat Siko Test (Demo)');
+        $application = $this->makeApplication($vacancy, $snapshotStages, 'siko_test', $candidate);
+
+        SikoSubmission::create([
+            'application_id' => $application->id,
+            'token' => Str::uuid()->toString(),
+            'link_1' => 'https://siko.example.test/link-1/'.Str::uuid(),
+            'link_2' => 'https://siko.example.test/link-2/'.Str::uuid(),
+            'catatan' => 'Kerjakan kedua tes dan unggah bukti masing-masing.',
             'sent_at' => now()->subMinutes(20),
         ]);
     }

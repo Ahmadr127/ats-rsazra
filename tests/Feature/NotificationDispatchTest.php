@@ -256,7 +256,7 @@ class NotificationDispatchTest extends TestCase
         $unit = Unit::factory()->create();
         $admin = $this->makeHrAdmin();
         $interviewer = $this->makeUnitHead($unit);
-        $vacancy = $this->createVacancy(['lamaran', 'wawancara_user', 'onboarding'], $unit);
+        $vacancy = $this->createVacancy(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
         $application = $this->makeApplication($vacancy);
         $candidateEmail = $application->candidate->email;
 
@@ -305,6 +305,7 @@ class NotificationDispatchTest extends TestCase
         $this->actingAs($admin)->post(route('lowongan.mcu.jadwal', [$vacancy, $application]), [
             'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
             'lokasi' => 'RS Azra Lt. 2',
+            'surat_pengantar' => UploadedFile::fake()->create('surat-pengantar.pdf', 100, 'application/pdf'),
         ]);
 
         $this->assertMailQueuedTo('instruksi_mcu', $candidateEmail);

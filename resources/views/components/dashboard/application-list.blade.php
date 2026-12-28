@@ -73,12 +73,17 @@
                                 default => 'bg-gray-100 text-gray-500',
                             };
                         @endphp
-                        <tr class="hover:bg-gray-50 transition-colors">
+                        @php
+                            $pipelineUrl = route('lowongan.pipeline.show', [$application->vacancy, $application]);
+                        @endphp
+                        <tr class="hover:bg-gray-50 transition-colors cursor-pointer" onclick="if (!event.target.closest('a')) window.location = @js($pipelineUrl)">
                             <td class="border border-gray-200 px-3 py-2.5 text-gray-500 whitespace-nowrap">
                                 {{ $application->created_at?->format('d M Y') ?? '—' }}
                             </td>
                             <td class="border border-gray-200 px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">
-                                {{ $application->candidate?->nama_lengkap ?? '—' }}
+                                <a href="{{ $pipelineUrl }}" class="text-primary hover:underline">
+                                    {{ $application->candidate?->nama_lengkap ?? '—' }}
+                                </a>
                             </td>
                             <td class="border border-gray-200 px-3 py-2.5 text-gray-600 max-w-[180px] truncate" title="{{ $application->vacancy?->judul_posisi ?? '' }}">
                                 {{ $application->vacancy?->judul_posisi ?? '—' }}

@@ -102,6 +102,21 @@
             @endif
         @endif
 
+        {{-- ═══ PENJADWALAN WAWANCARA ═══ --}}
+        @if (in_array($stage->key, ['penjadwalan_wawancara_user', 'penjadwalan_wawancara_manajer_hr', 'penjadwalan_wawancara_direktur'], true))
+            @php
+                $targetKey = \App\Support\InterviewStageMap::targetInterviewStageForSchedule($stage->key);
+                $targetStage = $application->stages->firstWhere('key', $targetKey);
+            @endphp
+            <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Status</dt><dd class="text-xs font-medium text-gray-800">{{ $decisionLabel }}</dd></div>
+            <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Jadwal</dt><dd class="text-xs text-gray-800">{{ $fmt($targetStage?->jadwal) }}</dd></div>
+            <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Lokasi</dt><dd class="text-xs text-gray-800">{{ $targetStage?->lokasi ?: '—' }}</dd></div>
+            @if ($targetStage?->interviewer)
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Pewawancara</dt><dd class="text-xs text-gray-800">{{ $targetStage->interviewer->name }}</dd></div>
+            @endif
+            <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Diperbarui</dt><dd class="text-xs text-gray-800">{{ $fmt($stage->updated_at) }}</dd></div>
+        @endif
+
         {{-- ═══ WAWANCARA (USER / MANAJER HR / DIREKTUR) ═══ --}}
         @if (in_array($stage->key, ['wawancara_user', 'wawancara_manajer_hr', 'wawancara_direktur'], true))
             @php $result = $stage->interviewResult; @endphp
@@ -207,6 +222,66 @@
             @endif
         @endif
 
+        {{-- ═══ SIKO TEST ═══ --}}
+        @if ($stage->key === 'siko_test')
+            @php
+                $submission = $application->sikoSubmission;
+                $proofs1 = $submission?->proof_paths_1 ?? [];
+                $proofs2 = $submission?->proof_paths_2 ?? [];
+            @endphp
+            @if (! $submission)
+                <div class="py-3 text-xs text-gray-400">Submission Siko Test belum dibuat.</div>
+            @else
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Link 1</dt><dd class="text-xs text-gray-800 min-w-0 break-all">
+                    @if ($submission->link_1)
+                        <a href="{{ $submission->link_1 }}" target="_blank" rel="noopener noreferrer" class="text-primary hover:text-primary-dark underline underline-offset-2">{{ $submission->link_1 }}</a>
+                    @else
+                        <span class="text-amber-600">Belum dikirim</span>
+                    @endif
+                </dd></div>
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Link 2</dt><dd class="text-xs text-gray-800 min-w-0 break-all">
+                    @if ($submission->link_2)
+                        <a href="{{ $submission->link_2 }}" target="_blank" rel="noopener noreferrer" class="text-primary hover:text-primary-dark underline underline-offset-2">{{ $submission->link_2 }}</a>
+                    @else
+                        <span class="text-amber-600">Belum dikirim</span>
+                    @endif
+                </dd></div>
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Catatan</dt><dd class="text-xs text-gray-800 whitespace-pre-line">{{ $submission->catatan ?: '—' }}</dd></div>
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Email Dikirim</dt><dd class="text-xs text-gray-800">{{ $fmt($submission->sent_at) }}</dd></div>
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Bukti Tes</dt><dd class="text-xs text-gray-800">
+                    @if ($submission->proof_uploaded_at)
+                        Diterima {{ $fmt($submission->proof_uploaded_at) }}
+                    @else
+                        <span class="text-amber-600">Belum diunggah</span>
+                    @endif
+                </dd></div>
+                @if ($proofs1 !== [])
+                    <div class="py-2">
+                        <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wide mb-1.5">Bukti Link 1</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            @foreach ($proofs1 as $path)
+                                <a href="{{ Storage::url($path) }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-gray-200">
+                                    <img src="{{ Storage::url($path) }}" alt="Bukti Link 1 {{ $loop->iteration }}" class="h-20 w-full object-cover">
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+                @if ($proofs2 !== [])
+                    <div class="py-2">
+                        <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wide mb-1.5">Bukti Link 2</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            @foreach ($proofs2 as $path)
+                                <a href="{{ Storage::url($path) }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-gray-200">
+                                    <img src="{{ Storage::url($path) }}" alt="Bukti Link 2 {{ $loop->iteration }}" class="h-20 w-full object-cover">
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            @endif
+        @endif
+
         {{-- ═══ SURAT PENAWARAN ═══ --}}
         @if ($stage->key === 'surat_penawaran')
             @php $offer = $application->offeringLetter; @endphp
@@ -231,6 +306,9 @@
             @php $mcu = $application->mcuResult; @endphp
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Jadwal</dt><dd class="text-xs text-gray-800">{{ $fmt($stage->jadwal) }}</dd></div>
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Lokasi</dt><dd class="text-xs text-gray-800">{{ $stage->lokasi ?: '—' }}</dd></div>
+            @if ($stage->surat_pengantar_path)
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Surat Pengantar</dt><dd class="text-xs"><a href="{{ Storage::url($stage->surat_pengantar_path) }}" target="_blank" rel="noopener" class="text-primary hover:text-primary-dark underline underline-offset-2">Lihat surat pengantar MCU</a></dd></div>
+            @endif
             @if (! $mcu)
                 <div class="py-3 text-xs text-gray-400">Hasil MCU belum direkam.</div>
             @else

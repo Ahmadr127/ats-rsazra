@@ -152,5 +152,39 @@ class WorkflowTemplateController extends Controller
                 ]);
             }
         }
+
+        $orderedKeys = collect($stageIds)
+            ->map(fn ($id) => $stages->get((int) $id)?->key)
+            ->filter()
+            ->values()
+            ->all();
+
+        $pairs = [
+            'penjadwalan_wawancara_user' => 'wawancara_user',
+            'penjadwalan_wawancara_manajer_hr' => 'wawancara_manajer_hr',
+            'penjadwalan_wawancara_direktur' => 'wawancara_direktur',
+        ];
+
+        foreach ($pairs as $scheduleKey => $interviewKey) {
+            $hasSchedule = in_array($scheduleKey, $orderedKeys, true);
+            $hasInterview = in_array($interviewKey, $orderedKeys, true);
+
+            if ($hasSchedule xor $hasInterview) {
+                throw ValidationException::withMessages([
+                    'stages' => 'Tahap penjadwalan wawancara harus berpasangan dengan tahap wawancaranya.',
+                ]);
+            }
+
+            if ($hasSchedule && $hasInterview) {
+                $schedulePos = array_search($scheduleKey, $orderedKeys, true);
+                $interviewPos = array_search($interviewKey, $orderedKeys, true);
+
+                if ($schedulePos > $interviewPos) {
+                    throw ValidationException::withMessages([
+                        'stages' => 'Tahap penjadwalan wawancara harus berada sebelum tahap wawancaranya.',
+                    ]);
+                }
+            }
+        }
     }
 }

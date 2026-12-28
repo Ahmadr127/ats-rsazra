@@ -17,6 +17,7 @@ use App\Models\McuResult;
 use App\Models\OfferingLetter;
 use App\Models\OnboardingResult;
 use App\Models\QuestionBankTemplate;
+use App\Models\SikoSubmission;
 use App\Models\TestSubmission;
 use App\Models\Unit;
 use App\Models\User;
@@ -95,6 +96,7 @@ class AppServiceProvider extends ServiceProvider
             OfferingLetter::class,
             OnboardingResult::class,
             QuestionBankTemplate::class,
+            SikoSubmission::class,
             TestSubmission::class,
             Unit::class,
             User::class,

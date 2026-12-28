@@ -97,6 +97,11 @@ class Application extends Model
         return $this->hasOne(MbtiSubmission::class);
     }
 
+    public function sikoSubmission(): HasOne
+    {
+        return $this->hasOne(SikoSubmission::class);
+    }
+
     public function socialMediaAccounts(): HasMany
     {
         return $this->hasMany(ApplicationSocialMediaAccount::class);

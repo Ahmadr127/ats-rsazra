@@ -22,12 +22,12 @@
 @if ($currentStage?->status->isAdvanceable() && !$hasSchedule)
     <div class="bg-white rounded-xl border border-gray-100 p-5">
         <h2 class="text-sm font-semibold text-gray-800 mb-4">Jadwalkan MCU</h2>
-        <form action="{{ route('lowongan.mcu.jadwal', [$lowongan, $application]) }}" method="POST">
+        <form action="{{ route('lowongan.mcu.jadwal', [$lowongan, $application]) }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="space-y-3 mb-4">
                 <div>
                     <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal & Waktu <span class="text-red-500">*</span></label>
-                    <input type="datetime-local" name="jadwal" required
+                    <input type="datetime-local" name="jadwal" required value="{{ old('jadwal') }}"
                         class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40">
                     @error('jadwal')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -35,9 +35,18 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-700 mb-1">Lokasi <span class="text-red-500">*</span></label>
-                    <input type="text" name="lokasi" required placeholder="RS Azra Lt. 2 / Laboratorium Klinik"
+                    <input type="text" name="lokasi" required value="{{ old('lokasi') }}" placeholder="RS Azra Lt. 2 / Laboratorium Klinik"
                         class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40">
                     @error('lokasi')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1">Surat Pengantar MCU (PDF) <span class="text-red-500">*</span></label>
+                    <input type="file" name="surat_pengantar" required accept=".pdf,application/pdf"
+                        class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-gray-200 file:text-xs file:font-medium file:text-gray-700 hover:file:bg-gray-50">
+                    <p class="text-[11px] text-gray-400 mt-1">PDF, maksimal 3 MB. File ini akan dilampirkan ke email instruksi MCU.</p>
+                    @error('surat_pengantar')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
@@ -65,6 +74,14 @@
                 <dt class="text-[10px] font-medium text-gray-400 uppercase tracking-wide">Lokasi</dt>
                 <dd class="text-xs text-gray-800">{{ $currentStage->lokasi }}</dd>
             </div>
+            @if ($currentStage->surat_pengantar_path)
+                <div>
+                    <dt class="text-[10px] font-medium text-gray-400 uppercase tracking-wide">Surat Pengantar</dt>
+                    <dd class="text-xs text-gray-800">
+                        <a href="{{ Storage::url($currentStage->surat_pengantar_path) }}" target="_blank" rel="noopener" class="text-primary hover:text-primary-dark underline underline-offset-2">Lihat surat pengantar MCU</a>
+                    </dd>
+                </div>
+            @endif
         </dl>
     </div>
 
@@ -169,6 +186,14 @@
                     <dt class="text-[10px] font-medium text-gray-400 uppercase tracking-wide">Lokasi</dt>
                     <dd class="text-xs text-gray-800">{{ $currentStage->lokasi }}</dd>
                 </div>
+                @if ($currentStage->surat_pengantar_path)
+                    <div>
+                        <dt class="text-[10px] font-medium text-gray-400 uppercase tracking-wide">Surat Pengantar</dt>
+                        <dd class="text-xs text-gray-800">
+                            <a href="{{ Storage::url($currentStage->surat_pengantar_path) }}" target="_blank" rel="noopener" class="text-primary hover:text-primary-dark underline underline-offset-2">Lihat surat pengantar MCU</a>
+                        </dd>
+                    </div>
+                @endif
             </dl>
         @endif
 

@@ -142,7 +142,11 @@ final class Permissions
     public const SCREENING_DECIDE_USER = 'screening.decide-user';
 
     // Interviews
-    public const INTERVIEW_SCHEDULE = 'interview.schedule';
+    public const INTERVIEW_SCHEDULE_USER = 'interview.schedule-user';
+
+    public const INTERVIEW_SCHEDULE_MANAGER = 'interview.schedule-manager';
+
+    public const INTERVIEW_SCHEDULE_DIRECTOR = 'interview.schedule-director';
 
     public const INTERVIEW_RESCHEDULE = 'interview.reschedule';
 
@@ -280,7 +284,9 @@ final class Permissions
             // hr_admin keeps both by default (pre-RBAC behavior: HR could decide any skrining).
             self::SCREENING_DECIDE_USER => ['label' => 'Form Pipeline: Skrining CV User — Putuskan hasil', 'group' => 'Pipeline', 'roles' => [$H, $U, $E]],
 
-            self::INTERVIEW_SCHEDULE => ['label' => 'Jadwalkan wawancara', 'group' => 'Wawancara', 'roles' => [$H, $M]],
+            self::INTERVIEW_SCHEDULE_USER => ['label' => 'Jadwalkan wawancara user', 'group' => 'Wawancara', 'roles' => [$H, $M]],
+            self::INTERVIEW_SCHEDULE_MANAGER => ['label' => 'Jadwalkan wawancara manajer HR', 'group' => 'Wawancara', 'roles' => [$H, $M]],
+            self::INTERVIEW_SCHEDULE_DIRECTOR => ['label' => 'Jadwalkan wawancara direktur', 'group' => 'Wawancara', 'roles' => [$H, $M]],
             self::INTERVIEW_RESCHEDULE => ['label' => 'Ubah jadwal / pewawancara', 'group' => 'Wawancara', 'roles' => [$H, $M]],
             self::INTERVIEW_DECIDE_USER => ['label' => 'Nilai wawancara user', 'group' => 'Wawancara', 'roles' => [$U, $E]],
             self::INTERVIEW_DECIDE_MANAGER => ['label' => 'Nilai wawancara manajer HR', 'group' => 'Wawancara', 'roles' => [$M]],
@@ -295,7 +301,7 @@ final class Permissions
             self::TEST_MANAGE => ['label' => 'Susun tes kompetensi lowongan', 'group' => 'Tes', 'roles' => [$H]],
             self::TEST_REVIEW_ESSAY => ['label' => 'Nilai jawaban esai/gambar', 'group' => 'Tes', 'roles' => [$H]],
             self::TEST_DECIDE => ['label' => 'Putuskan hasil tes kompetensi', 'group' => 'Tes', 'roles' => [$H]],
-            self::TEST_SEND_LINK => ['label' => 'Kirim link tes eksternal DISC/MBTI', 'group' => 'Tes', 'roles' => [$H]],
+            self::TEST_SEND_LINK => ['label' => 'Kirim link tes eksternal (Siko Test / DISC / MBTI)', 'group' => 'Tes', 'roles' => [$H]],
 
             self::RBAC_MANAGE => ['label' => 'Kelola hak akses (matriks permission)', 'group' => 'Hak Akses', 'roles' => [$H]],
 

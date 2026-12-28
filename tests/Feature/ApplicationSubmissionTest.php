@@ -110,6 +110,12 @@ class ApplicationSubmissionTest extends TestCase
             'pernah_sakit_serius' => 'tidak',
             'kesiapan_kerja' => 'Siap bekerja segera, saat ini tidak sedang bekerja.',
             'vaksinasi_covid' => 'sudah_2',
+            'social_media_accounts' => [
+                [
+                    'platform' => 'Instagram',
+                    'link' => 'https://instagram.com/budi',
+                ],
+            ],
             'sumber_informasi' => 'Instagram',
             'pernyataan' => '1',
         ];
@@ -380,7 +386,91 @@ class ApplicationSubmissionTest extends TestCase
 
         $response = $this->post(route('karier.lamar.store', $vacancy), []);
 
-        $response->assertSessionHasErrors(['nama_lengkap', 'email', 'no_telepon', 'cv', 'tempat_lahir', 'tanggal_lahir', 'formal_educations', 'informal_educations', 'alasan_melamar', 'gaji_diharapkan', 'pernah_sakit_serius', 'kesiapan_kerja', 'vaksinasi_covid', 'sumber_informasi', 'pernyataan']);
+        $response->assertSessionHasErrors(['nama_lengkap', 'email', 'no_telepon', 'cv', 'tempat_lahir', 'tanggal_lahir', 'formal_educations', 'alasan_melamar', 'gaji_diharapkan', 'pernah_sakit_serius', 'kesiapan_kerja', 'vaksinasi_covid', 'social_media_accounts', 'sumber_informasi', 'pernyataan']);
+        $response->assertSessionDoesntHaveErrors(['informal_educations']);
+    }
+
+    public function test_informal_educations_are_optional(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->createPublishedVacancyWithStages();
+
+        $payload = $this->validPayload();
+        unset($payload['informal_educations']);
+
+        $response = $this->post(route('karier.lamar.store', $vacancy), $payload);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseCount('candidate_informal_educations', 0);
+    }
+
+    public function test_blank_informal_education_row_is_ignored(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->createPublishedVacancyWithStages();
+
+        $payload = $this->validPayload();
+        $payload['informal_educations'] = [
+            ['nama' => null, 'topik' => null, 'periode_mulai' => null, 'periode_selesai' => null, 'penyelenggara' => null],
+        ];
+
+        $response = $this->post(route('karier.lamar.store', $vacancy), $payload);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('candidate_informal_educations', 0);
+    }
+
+    public function test_informal_education_partial_fill_requires_other_fields(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->createPublishedVacancyWithStages();
+
+        $payload = $this->validPayload();
+        $payload['informal_educations'] = [
+            ['nama' => 'Pelatihan Laravel', 'topik' => null, 'periode_mulai' => null, 'periode_selesai' => null, 'penyelenggara' => null],
+        ];
+
+        $response = $this->post(route('karier.lamar.store', $vacancy), $payload);
+
+        $response->assertSessionHasErrors([
+            'informal_educations.0.topik',
+            'informal_educations.0.periode_mulai',
+            'informal_educations.0.periode_selesai',
+            'informal_educations.0.penyelenggara',
+        ]);
+        $this->assertDatabaseCount('applications', 0);
+    }
+
+    public function test_social_media_accounts_are_required(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->createPublishedVacancyWithStages();
+
+        $payload = $this->validPayload();
+        unset($payload['social_media_accounts']);
+
+        $response = $this->post(route('karier.lamar.store', $vacancy), $payload);
+
+        $response->assertSessionHasErrors('social_media_accounts');
+        $this->assertDatabaseCount('applications', 0);
+    }
+
+    public function test_social_media_account_entry_requires_platform_and_link(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->createPublishedVacancyWithStages();
+
+        $payload = $this->validPayload();
+        $payload['social_media_accounts'] = [
+            ['platform' => 'Instagram', 'link' => null],
+        ];
+
+        $response = $this->post(route('karier.lamar.store', $vacancy), $payload);
+
+        $response->assertSessionHasErrors('social_media_accounts.0.link');
+        $this->assertDatabaseCount('applications', 0);
     }
 
     public function test_adjustable_section_partial_fill_requires_all_columns(): void

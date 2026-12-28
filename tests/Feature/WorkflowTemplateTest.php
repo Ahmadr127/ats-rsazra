@@ -33,8 +33,11 @@ class WorkflowTemplateTest extends TestCase
     {
         $keys = [
             'lamaran', 'skrining_cv_hr', 'skrining_cv_user',
-            'tes_kompetensi', 'wawancara_user', 'wawancara_manajer_hr',
-            'wawancara_direktur', 'tes_disc', 'tes_mbti', 'surat_penawaran', 'mcu', 'onboarding',
+            'tes_kompetensi',
+            'penjadwalan_wawancara_user', 'wawancara_user',
+            'penjadwalan_wawancara_manajer_hr', 'wawancara_manajer_hr',
+            'penjadwalan_wawancara_direktur', 'wawancara_direktur',
+            'siko_test', 'surat_penawaran', 'mcu', 'onboarding',
         ];
 
         return $this->stageIds($keys);
@@ -182,7 +185,7 @@ class WorkflowTemplateTest extends TestCase
         $this->assertDatabaseHas('workflow_templates', ['nama' => 'Template Baru']);
 
         $template = WorkflowTemplate::where('nama', 'Template Baru')->first();
-        $this->assertCount(12, $template->stages);
+        $this->assertCount(14, $template->stages);
     }
 
     public function test_store_validates_nama_required(): void

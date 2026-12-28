@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ApplicationStageStatus;
+use App\Support\InterviewStageMap;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,33 +23,29 @@ class StoreInterviewScheduleRequest extends FormRequest
             'interviewer_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('is_active', true)],
         ];
 
-        if ($this->isWawancaraUserStage()) {
+        if ($this->isWawancaraUserScheduleStage()) {
             $rules['interviewer_id'] = ['required', 'integer', Rule::exists('users', 'id')->where('is_active', true)];
         }
 
         return $rules;
     }
 
-    private function isWawancaraUserStage(): bool
+    private function isWawancaraUserScheduleStage(): bool
     {
         $application = $this->route('application');
         $vacancy = $this->route('lowongan');
 
-        if (! $application) {
-            return false;
-        }
-
-        if ($vacancy && $application->vacancy_id !== $vacancy->id) {
+        if (! $application || ! $vacancy || $application->vacancy_id !== $vacancy->id) {
             return false;
         }
 
         $application->loadMissing('stages');
 
         $stage = $application->stages
-            ->whereIn('key', ['wawancara_user', 'wawancara_manajer_hr', 'wawancara_direktur'])
+            ->whereIn('key', InterviewStageMap::scheduleKeys())
             ->where('status', ApplicationStageStatus::Aktif)
             ->first();
 
-        return $stage?->key === 'wawancara_user';
+        return $stage?->key === InterviewStageMap::SCHEDULE_USER;
     }
 }

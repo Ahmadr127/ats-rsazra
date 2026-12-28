@@ -25,25 +25,31 @@ class InterviewScheduleController extends Controller
 
     public function store(StoreInterviewScheduleRequest $request, Vacancy $lowongan, Application $application): RedirectResponse
     {
-        $request->user()->requirePermission(Permissions::INTERVIEW_SCHEDULE);
-
         abort_if($application->vacancy_id !== $lowongan->id, 404);
 
         $application->load(['candidate', 'vacancy.unit', 'stages']);
 
-        $wawancaraStages = ['wawancara_user', 'wawancara_manajer_hr', 'wawancara_direktur'];
-
         $stage = $application->stages
-            ->whereIn('key', $wawancaraStages)
+            ->whereIn('key', InterviewStageMap::scheduleKeys())
             ->where('status', ApplicationStageStatus::Aktif)
             ->first();
 
         if (! $stage) {
-            return back()->withErrors(['jadwal' => 'Tidak ada tahap wawancara aktif untuk kandidat ini.']);
+            return back()->withErrors(['jadwal' => 'Tidak ada tahap penjadwalan wawancara aktif untuk kandidat ini.']);
         }
 
-        if ($stage->jadwal) {
-            return back()->withErrors(['jadwal' => 'Wawancara sudah dijadwalkan sebelumnya.']);
+        $schedulePermission = InterviewStageMap::schedulePermissionForStage($stage->key);
+        abort_if(! $schedulePermission || ! $request->user()->hasPermission($schedulePermission), 403);
+
+        $targetKey = InterviewStageMap::targetInterviewStageForSchedule($stage->key);
+        $targetStage = $application->stages->firstWhere('key', $targetKey);
+
+        if (! $targetStage) {
+            return back()->withErrors(['jadwal' => 'Tahap wawancara tujuan tidak ditemukan pada pipeline kandidat ini.']);
+        }
+
+        if ($targetStage->jadwal) {
+            return back()->withErrors(['jadwal' => 'Wawancara sudah dijadwalkan sebelumnya. Gunakan fitur ubah jadwal.']);
         }
 
         $updateData = [
@@ -51,7 +57,8 @@ class InterviewScheduleController extends Controller
             'lokasi' => $request->input('lokasi'),
         ];
 
-        if ($stage->key === 'wawancara_user') {
+        $interviewer = null;
+        if ($stage->key === InterviewStageMap::SCHEDULE_USER) {
             $interviewer = User::find($request->interviewer_id);
 
             if (! $interviewer || $interviewer->employee?->unit_id !== $application->vacancy->unit_id) {
@@ -61,24 +68,28 @@ class InterviewScheduleController extends Controller
             $updateData['interviewer_id'] = $interviewer->id;
         }
 
-        $stage->update($updateData);
-        $stage->refresh();
+        $targetStage->update($updateData);
+        $targetStage->refresh();
+
+        $stage->update(['status' => ApplicationStageStatus::Selesai]);
+        $targetStage->update(['status' => ApplicationStageStatus::Aktif]);
 
         Log::notice('Interview scheduled', array_merge(LogContext::make(), [
             'application_id' => $application->id,
-            'stage_key' => $stage->key,
-            'stage_id' => $stage->id,
-            'jadwal' => $stage->jadwal?->toIso8601String(),
-            'lokasi' => $stage->lokasi,
-            'interviewer_id' => $stage->interviewer_id,
+            'schedule_stage_key' => $stage->key,
+            'stage_key' => $targetStage->key,
+            'stage_id' => $targetStage->id,
+            'jadwal' => $targetStage->jadwal?->toIso8601String(),
+            'lokasi' => $targetStage->lokasi,
+            'interviewer_id' => $targetStage->interviewer_id,
         ]));
 
-        $this->notifyCandidateScheduled($application, $stage);
+        $this->notifyCandidateScheduled($application, $targetStage);
 
-        if ($stage->key === 'wawancara_user') {
-            Notification::send([$interviewer], new WawancaraDijadwalkan($application, $stage));
-        } elseif ($decidePermission = InterviewStageMap::decidePermissionForStage($stage->key)) {
-            Notification::send(User::withPermission($decidePermission), new WawancaraDijadwalkan($application, $stage));
+        if ($targetStage->key === InterviewStageMap::USER && $interviewer) {
+            Notification::send([$interviewer], new WawancaraDijadwalkan($application, $targetStage));
+        } elseif ($decidePermission = InterviewStageMap::decidePermissionForStage($targetStage->key)) {
+            Notification::send(User::withPermission($decidePermission), new WawancaraDijadwalkan($application, $targetStage));
         }
 
         return redirect()

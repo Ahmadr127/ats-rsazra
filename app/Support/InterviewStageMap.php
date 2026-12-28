@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\User;
 
 /**
- * Single place that maps interview stage keys to decide permissions.
+ * Single place that maps interview stage keys to decide/schedule permissions.
  * Replaces the role hardcodes previously duplicated in InterviewController
  * and StoreInterviewResultRequest.
  */
@@ -17,12 +17,26 @@ final class InterviewStageMap
 
     public const DIRECTOR = 'wawancara_direktur';
 
+    public const SCHEDULE_USER = 'penjadwalan_wawancara_user';
+
+    public const SCHEDULE_MANAGER = 'penjadwalan_wawancara_manajer_hr';
+
+    public const SCHEDULE_DIRECTOR = 'penjadwalan_wawancara_direktur';
+
     /**
      * @return list<string>
      */
     public static function keys(): array
     {
         return [self::USER, self::MANAGER, self::DIRECTOR];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function scheduleKeys(): array
+    {
+        return [self::SCHEDULE_USER, self::SCHEDULE_MANAGER, self::SCHEDULE_DIRECTOR];
     }
 
     public static function decidePermissionForStage(string $stageKey): ?string
@@ -33,6 +47,41 @@ final class InterviewStageMap
             self::DIRECTOR => Permissions::INTERVIEW_DECIDE_DIRECTOR,
             default => null,
         };
+    }
+
+    public static function schedulePermissionForStage(string $stageKey): ?string
+    {
+        return match ($stageKey) {
+            self::SCHEDULE_USER, self::USER => Permissions::INTERVIEW_SCHEDULE_USER,
+            self::SCHEDULE_MANAGER, self::MANAGER => Permissions::INTERVIEW_SCHEDULE_MANAGER,
+            self::SCHEDULE_DIRECTOR, self::DIRECTOR => Permissions::INTERVIEW_SCHEDULE_DIRECTOR,
+            default => null,
+        };
+    }
+
+    public static function targetInterviewStageForSchedule(string $scheduleStageKey): ?string
+    {
+        return match ($scheduleStageKey) {
+            self::SCHEDULE_USER => self::USER,
+            self::SCHEDULE_MANAGER => self::MANAGER,
+            self::SCHEDULE_DIRECTOR => self::DIRECTOR,
+            default => null,
+        };
+    }
+
+    public static function scheduleStageForInterview(string $interviewStageKey): ?string
+    {
+        return match ($interviewStageKey) {
+            self::USER => self::SCHEDULE_USER,
+            self::MANAGER => self::SCHEDULE_MANAGER,
+            self::DIRECTOR => self::SCHEDULE_DIRECTOR,
+            default => null,
+        };
+    }
+
+    public static function isScheduleStage(string $stageKey): bool
+    {
+        return in_array($stageKey, self::scheduleKeys(), true);
     }
 
     /**

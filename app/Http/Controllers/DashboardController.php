@@ -47,7 +47,7 @@ class DashboardController extends Controller
         $applications = Application::query()
             ->with([
                 'candidate:id,nama_lengkap',
-                'vacancy:id,judul_posisi,unit_id',
+                'vacancy:id,judul_posisi,slug,unit_id',
                 'vacancy.unit:id,nama',
                 'stages:id,application_id,key,nama,status,position',
                 'onboardingResult:id,application_id,tanggal_bergabung',

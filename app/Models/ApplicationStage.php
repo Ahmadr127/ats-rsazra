@@ -24,6 +24,7 @@ class ApplicationStage extends Model
         'catatan',
         'jadwal',
         'lokasi',
+        'surat_pengantar_path',
         'reviewed_by',
         'interviewer_id',
     ];
