@@ -1,9 +1,9 @@
-@props(['applications', 'filters' => []])
+@props(['applications', 'filters' => [], 'units' => collect(), 'vacancies' => collect(), 'scope' => 'none'])
 
-<div class="bg-white rounded-xl p-6 mb-5">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-sm font-semibold text-gray-800">Daftar Pengajuan</h2>
-        <div class="flex flex-wrap items-center gap-2">
+<div class="bg-white rounded-xl p-5 mb-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-baseline gap-2">
+            <h2 class="text-sm font-semibold text-gray-800">Daftar Pengajuan</h2>
             <span class="text-[11px] text-gray-400">
                 @if ($applications->isEmpty())
                     Menampilkan 0 pengajuan
@@ -11,35 +11,80 @@
                     Menampilkan {{ $applications->firstItem() }}–{{ $applications->lastItem() }} dari {{ number_format($applications->total()) }} pengajuan
                 @endif
             </span>
-            <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
-                @foreach (['date_from', 'date_to', 'unit_id', 'vacancy_id'] as $key)
-                    @if (! empty($filters[$key]))
-                        <input type="hidden" name="{{ $key }}" value="{{ $filters[$key] }}">
-                    @endif
-                @endforeach
+        </div>
+    </div>
+
+    <div class="mb-3 pb-3 border-b border-gray-100">
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-end gap-2">
+            <div class="min-w-[130px]">
+                <label class="block text-[11px] font-medium text-gray-500 mb-1">Dari Tanggal</label>
+                <input
+                    type="date"
+                    name="date_from"
+                    value="{{ $filters['date_from'] ?? '' }}"
+                    class="w-full text-xs border border-gray-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+            </div>
+            <div class="min-w-[130px]">
+                <label class="block text-[11px] font-medium text-gray-500 mb-1">Sampai Tanggal</label>
+                <input
+                    type="date"
+                    name="date_to"
+                    value="{{ $filters['date_to'] ?? '' }}"
+                    class="w-full text-xs border border-gray-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+            </div>
+            @if($scope !== 'unit')
+                <div class="min-w-[170px]">
+                    <label class="block text-[11px] font-medium text-gray-500 mb-1">Unit / Departemen</label>
+                    <x-ui.searchable-select
+                        name="unit_id"
+                        :options="$units->map(fn ($unit) => ['id' => $unit->id, 'label' => $unit->nama])->values()"
+                        :selected="$filters['unit_id'] ?? ''"
+                        placeholder="Cari unit..."
+                        all-label="Semua Unit"
+                    />
+                </div>
+            @endif
+            <div class="min-w-[190px] flex-1">
+                <label class="block text-[11px] font-medium text-gray-500 mb-1">Lowongan</label>
+                <x-ui.searchable-select
+                    name="vacancy_id"
+                    :options="$vacancies->map(fn ($vacancy) => ['id' => $vacancy->id, 'label' => $vacancy->judul_posisi])->values()"
+                    :selected="$filters['vacancy_id'] ?? ''"
+                    placeholder="Cari lowongan..."
+                    all-label="Semua Lowongan"
+                />
+            </div>
+            <div class="min-w-[180px]">
+                <label class="block text-[11px] font-medium text-gray-500 mb-1">Cari</label>
                 <input
                     type="text"
                     name="search"
                     value="{{ $filters['search'] ?? '' }}"
-                    placeholder="Cari nama, posisi, atau unit..."
-                    class="text-xs border border-gray-200 rounded-lg px-3 py-1.5 w-56 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    placeholder="Nama, posisi, atau unit..."
+                    class="w-full text-xs border border-gray-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
+            </div>
+            <div class="w-[88px]">
+                <label class="block text-[11px] font-medium text-gray-500 mb-1">Tampil</label>
                 <select
                     name="per_page"
-                    onchange="this.form.submit()"
-                    class="text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    class="w-full text-xs border border-gray-200 rounded-md px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
                     title="Jumlah data per halaman"
                 >
                     @foreach ([10, 15, 25, 50] as $option)
-                        <option value="{{ $option }}" @selected((int) ($filters['per_page'] ?? 15) === $option)>{{ $option }} / halaman</option>
+                        <option value="{{ $option }}" @selected((int) ($filters['per_page'] ?? 15) === $option)>{{ $option }}/hal</option>
                     @endforeach
                 </select>
-                <button type="submit" class="text-xs px-3 py-1.5 rounded-lg bg-primary text-white font-medium hover:bg-primary/90">Cari</button>
-                @if (! empty($filters['search']))
-                    <a href="{{ route('dashboard', array_filter($filters, fn ($key) => $key !== 'search', ARRAY_FILTER_USE_KEY)) }}" class="text-xs text-gray-500 hover:text-primary">Reset</a>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="submit" class="px-3 py-1.5 rounded-md bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-colors">Terapkan</button>
+                @if(array_filter($filters, fn ($v) => $v !== null && $v !== ''))
+                    <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 text-xs font-medium hover:bg-gray-50 transition-colors">Reset</a>
                 @endif
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 
     @if ($applications->isEmpty())
@@ -72,8 +117,6 @@
                                 \App\Enums\ApplicationStageStatus::Selesai => 'bg-green-50 text-green-700',
                                 default => 'bg-gray-100 text-gray-500',
                             };
-                        @endphp
-                        @php
                             $pipelineUrl = route('lowongan.pipeline.show', [$application->vacancy, $application]);
                         @endphp
                         <tr class="hover:bg-gray-50 transition-colors cursor-pointer" onclick="if (!event.target.closest('a')) window.location = @js($pipelineUrl)">

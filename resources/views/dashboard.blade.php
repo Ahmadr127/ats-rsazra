@@ -50,76 +50,14 @@
         </div>
     </div>
 
-    {{-- Filter bar --}}
-    <div class="bg-white rounded-xl px-5 py-4 mb-5">
-        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap gap-3 items-end">
-            <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium text-gray-500">Dari Tanggal</label>
-                <input
-                    type="date"
-                    name="date_from"
-                    value="{{ $filters['date_from'] ?? '' }}"
-                    class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                >
-            </div>
-            <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium text-gray-500">Sampai Tanggal</label>
-                <input
-                    type="date"
-                    name="date_to"
-                    value="{{ $filters['date_to'] ?? '' }}"
-                    class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                >
-            </div>
-            @if($scope !== 'unit')
-            <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium text-gray-500">Unit / Departemen</label>
-                <select
-                    name="unit_id"
-                    class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white"
-                >
-                    <option value="">Semua Unit</option>
-                    @foreach($units as $unit)
-                        <option value="{{ $unit->id }}" @selected(($filters['unit_id'] ?? null) == $unit->id)>
-                            {{ $unit->nama }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            @endif
-            <div class="flex flex-col gap-1">
-                <label class="text-xs font-medium text-gray-500">Lowongan</label>
-                <select
-                    name="vacancy_id"
-                    class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white"
-                >
-                    <option value="">Semua Lowongan</option>
-                    @foreach($vacancies as $vacancy)
-                        <option value="{{ $vacancy->id }}" @selected(($filters['vacancy_id'] ?? null) == $vacancy->id)>
-                            {{ $vacancy->judul_posisi }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <button
-                type="submit"
-                class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
-            >
-                Terapkan
-            </button>
-            @if(array_filter($filters, fn ($v) => $v !== null && $v !== ''))
-            <a
-                href="{{ route('dashboard') }}"
-                class="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-colors"
-            >
-                Reset
-            </a>
-            @endif
-        </form>
-    </div>
-
-    {{-- Application list --}}
-    <x-dashboard.application-list :applications="$applications" :filters="$filters" />
+    {{-- Application list (filter + table) --}}
+    <x-dashboard.application-list
+        :applications="$applications"
+        :filters="$filters"
+        :units="$units"
+        :vacancies="$vacancies"
+        :scope="$scope"
+    />
 
 
     {{-- Vacancy summary --}}
