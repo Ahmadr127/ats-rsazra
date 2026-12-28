@@ -19,7 +19,7 @@
                     @foreach ($groupRatings as $rating)
                         <div class="flex items-center justify-between text-xs">
                             <span class="text-gray-600">{{ $rating->nama_kriteria }}</span>
-                            <span class="font-medium text-gray-800">{{ $rating->nilai }}/3</span>
+                            <span class="font-medium text-gray-800">{{ $rating->nilai }}/{{ $rating->interviewTemplate?->jumlah_skala ?? 3 }}</span>
                         </div>
                     @endforeach
                 </div>

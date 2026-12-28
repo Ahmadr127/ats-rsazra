@@ -16,6 +16,7 @@ class InterviewTemplateFactory extends Factory
         return [
             'nama' => fake()->unique()->words(3, true),
             'tipe' => fake()->randomElement(InterviewTemplateType::cases()),
+            'jumlah_skala' => 3,
         ];
     }
 

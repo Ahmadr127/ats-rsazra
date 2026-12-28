@@ -146,8 +146,8 @@
                             </label>
                             <input type="hidden" name="ratings[{{ $ratingIndex }}][interview_template_id]" value="{{ $template->id }}">
                             <input type="hidden" name="ratings[{{ $ratingIndex }}][nama_kriteria]" value="{{ $item->teks }}">
-                            <div class="flex items-center gap-2">
-                                @for ($i = 1; $i <= 3; $i++)
+                            <div class="flex items-center gap-2 flex-wrap">
+                                @for ($i = 1; $i <= ($template->jumlah_skala ?? 3); $i++)
                                     <label class="flex flex-col items-center cursor-pointer">
                                         <input
                                             type="radio"

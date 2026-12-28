@@ -136,35 +136,39 @@
                                 @endif
                             </td>
                             <td class="px-3 py-1.5">
-                                <div class="relative flex justify-end" x-data="{ open: false }" @click.outside="open = false">
-                                    <button type="button" @click="open = !open" class="p-1 text-gray-400 hover:text-primary rounded transition-colors">
+                                <div class="relative flex justify-end" x-data="{ open: false, top: 0, left: 0, toggle() { const r = this.$refs.btn.getBoundingClientRect(); this.top = r.bottom + 4; this.left = Math.max(8, r.right - 176); this.open = !this.open; } }">
+                                    <button type="button" x-ref="btn" @click="toggle()" class="p-1 text-gray-400 hover:text-primary rounded transition-colors">
                                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                             <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
                                         </svg>
                                     </button>
-                                    <div x-show="open" x-transition x-cloak class="absolute right-0 top-full mt-1 z-10 w-44 bg-white border border-gray-200 rounded-md shadow-lg py-1 text-xs">
-                                        @permission('job-template.publish')
-                                            <a href="{{ route('template-lowongan.terbitkan.form', $jobTemplate) }}" class="block px-3 py-1.5 text-primary font-medium hover:bg-primary/5">Terbitkan Lowongan</a>
+                                    <template x-teleport="body">
+                                        <div x-show="open" x-transition x-cloak @click.outside="open = false" @scroll.window="open = false" @resize.window="open = false"
+                                            class="fixed z-50 w-44 bg-white border border-gray-200 rounded-md shadow-lg py-1 text-xs"
+                                            :style="`top:${top}px;left:${left}px`">
+                                            @permission('job-template.publish')
+                                                <a href="{{ route('template-lowongan.terbitkan.form', $jobTemplate) }}" class="block px-3 py-1.5 text-primary font-medium hover:bg-primary/5">Terbitkan Lowongan</a>
+                                                <hr class="my-1 border-gray-100">
+                                            @endpermission
+                                            @permission('job-template.test')
+                                            <a href="{{ route('template-lowongan.tes.show', $jobTemplate) }}" class="block px-3 py-1.5 text-gray-700 hover:bg-gray-50">Konfigurasi Tes</a>
+                                            @endpermission
+                                            @permission('job-template.interview-templates')
+                                            <a href="{{ route('template-lowongan.template-wawancara.show', $jobTemplate) }}" class="block px-3 py-1.5 text-gray-700 hover:bg-gray-50">Template Wawancara</a>
+                                            @endpermission
+                                            @permission('job-template.update')
+                                            <a href="{{ route('template-lowongan.edit', $jobTemplate) }}" class="block px-3 py-1.5 text-gray-700 hover:bg-gray-50">Edit</a>
+                                            @endpermission
                                             <hr class="my-1 border-gray-100">
-                                        @endpermission
-                                        @permission('job-template.test')
-                                        <a href="{{ route('template-lowongan.tes.show', $jobTemplate) }}" class="block px-3 py-1.5 text-gray-700 hover:bg-gray-50">Konfigurasi Tes</a>
-                                        @endpermission
-                                        @permission('job-template.interview-templates')
-                                        <a href="{{ route('template-lowongan.template-wawancara.show', $jobTemplate) }}" class="block px-3 py-1.5 text-gray-700 hover:bg-gray-50">Template Wawancara</a>
-                                        @endpermission
-                                        @permission('job-template.update')
-                                        <a href="{{ route('template-lowongan.edit', $jobTemplate) }}" class="block px-3 py-1.5 text-gray-700 hover:bg-gray-50">Edit</a>
-                                        @endpermission
-                                        <hr class="my-1 border-gray-100">
-                                        @permission('job-template.delete')
-                                        <form method="POST" action="{{ route('template-lowongan.destroy', $jobTemplate) }}" onsubmit="return confirm('Hapus template ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="block w-full text-left px-3 py-1.5 text-red-600 hover:bg-red-50">Hapus</button>
-                                        </form>
-                                        @endpermission
-                                    </div>
+                                            @permission('job-template.delete')
+                                            <form method="POST" action="{{ route('template-lowongan.destroy', $jobTemplate) }}" onsubmit="return confirm('Hapus template ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="block w-full text-left px-3 py-1.5 text-red-600 hover:bg-red-50">Hapus</button>
+                                            </form>
+                                            @endpermission
+                                        </div>
+                                    </template>
                                 </div>
                             </td>
                         </tr>

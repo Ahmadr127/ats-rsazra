@@ -16,12 +16,14 @@ class InterviewTemplate extends Model
     protected $fillable = [
         'nama',
         'tipe',
+        'jumlah_skala',
     ];
 
     protected function casts(): array
     {
         return [
             'tipe' => InterviewTemplateType::class,
+            'jumlah_skala' => 'integer',
         ];
     }
 

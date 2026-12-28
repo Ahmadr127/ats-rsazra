@@ -50,6 +50,17 @@
                                 @endforeach
                             </div>
                         </div>
+                        @if ($template->tipe === \App\Enums\InterviewTemplateType::KriteriaPenilaian)
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Jumlah Skala Penilaian <span class="text-red-500">*</span></label>
+                                <select name="jumlah_skala" class="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded bg-white focus-ring">
+                                    @foreach (range(2, 10) as $skala)
+                                        <option value="{{ $skala }}" @selected((int) old('jumlah_skala', $template->jumlah_skala ?? 3) === $skala)>{{ $skala }} poin (1–{{ $skala }})</option>
+                                    @endforeach
+                                </select>
+                                <p class="text-[10px] text-gray-400 mt-1">Digunakan saat pewawancara memberi nilai per kriteria.</p>
+                            </div>
+                        @endif
                     </div>
                 </div>
 

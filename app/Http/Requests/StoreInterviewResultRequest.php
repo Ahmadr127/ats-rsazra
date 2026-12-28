@@ -48,7 +48,7 @@ class StoreInterviewResultRequest extends FormRequest
             'ratings' => ['required', 'array', 'size:'.$expectedCount],
             'ratings.*.interview_template_id' => ['required', 'integer', Rule::in($validTemplateIds)],
             'ratings.*.nama_kriteria' => ['required', 'string', Rule::in($validCriteriaNames)],
-            'ratings.*.nilai' => ['required', 'integer', 'min:1', 'max:3'],
+            'ratings.*.nilai' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
         if ($readinessTemplates->isNotEmpty()) {
@@ -74,8 +74,33 @@ class StoreInterviewResultRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if ($this->resolveAssignedTemplates()->isEmpty()) {
+                $templates = $this->resolveAssignedTemplates();
+
+                if ($templates->isEmpty()) {
                     $validator->errors()->add('interview', 'Belum ada kriteria, hubungi HR Admin.');
+
+                    return;
+                }
+
+                $templatesById = $templates->keyBy('id');
+
+                foreach ((array) $this->input('ratings', []) as $index => $rating) {
+                    $templateId = $rating['interview_template_id'] ?? null;
+                    $template = $templateId ? $templatesById->get((int) $templateId) : null;
+
+                    if (! $template) {
+                        continue;
+                    }
+
+                    $max = (int) ($template->jumlah_skala ?? 3);
+                    $nilai = $rating['nilai'] ?? null;
+
+                    if (is_numeric($nilai) && (int) $nilai > $max) {
+                        $validator->errors()->add(
+                            "ratings.{$index}.nilai",
+                            "Nilai maksimal untuk template ini adalah {$max}."
+                        );
+                    }
                 }
             },
         ];
@@ -131,7 +156,7 @@ class StoreInterviewResultRequest extends FormRequest
             'ratings.size' => 'Jumlah penilaian tidak sesuai dengan kriteria yang ditentukan.',
             'ratings.*.nilai.required' => 'Setiap kriteria wajib diberi nilai.',
             'ratings.*.nilai.min' => 'Nilai minimal adalah 1.',
-            'ratings.*.nilai.max' => 'Nilai maksimal adalah 3.',
+            'ratings.*.nilai.max' => 'Nilai melebihi batas skala yang diizinkan.',
             'readiness_answers.required' => 'Jawaban kesiapan wajib diisi.',
             'readiness_answers.size' => 'Jumlah jawaban kesiapan tidak sesuai dengan pertanyaan yang ditentukan.',
             'readiness_answers.*.jawaban.required' => 'Setiap pertanyaan kesiapan wajib dijawab.',

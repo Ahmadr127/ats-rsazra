@@ -42,14 +42,21 @@ class InterviewTemplateController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255', 'unique:interview_templates,nama'],
             'tipe' => ['required', Rule::enum(InterviewTemplateType::class)],
+            'jumlah_skala' => ['nullable', 'integer', 'min:2', 'max:10'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.teks' => ['required', 'string', 'max:255'],
         ]);
 
-        DB::transaction(function () use ($validated): void {
+        $tipe = InterviewTemplateType::from($validated['tipe']);
+        $jumlahSkala = $tipe === InterviewTemplateType::KriteriaPenilaian
+            ? (int) ($validated['jumlah_skala'] ?? 3)
+            : 3;
+
+        DB::transaction(function () use ($validated, $jumlahSkala): void {
             $template = InterviewTemplate::create([
                 'nama' => $validated['nama'],
                 'tipe' => $validated['tipe'],
+                'jumlah_skala' => $jumlahSkala,
             ]);
 
             foreach ($validated['items'] as $index => $itemData) {
@@ -79,13 +86,21 @@ class InterviewTemplateController extends Controller
 
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255', Rule::unique('interview_templates', 'nama')->ignore($templateWawancara->id)],
+            'jumlah_skala' => ['nullable', 'integer', 'min:2', 'max:10'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.id' => ['nullable', 'integer', Rule::exists('interview_template_items', 'id')->where('interview_template_id', $templateWawancara->id)],
             'items.*.teks' => ['required', 'string', 'max:255'],
         ]);
 
-        DB::transaction(function () use ($validated, $templateWawancara): void {
-            $templateWawancara->update(['nama' => $validated['nama']]);
+        $jumlahSkala = $templateWawancara->tipe === InterviewTemplateType::KriteriaPenilaian
+            ? (int) ($validated['jumlah_skala'] ?? $templateWawancara->jumlah_skala ?? 3)
+            : 3;
+
+        DB::transaction(function () use ($validated, $templateWawancara, $jumlahSkala): void {
+            $templateWawancara->update([
+                'nama' => $validated['nama'],
+                'jumlah_skala' => $jumlahSkala,
+            ]);
 
             $submittedIds = collect($validated['items'])->pluck('id')->filter()->all();
             $templateWawancara->items()->whereNotIn('id', $submittedIds)->delete();
