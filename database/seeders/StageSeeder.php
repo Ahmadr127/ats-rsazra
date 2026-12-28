@@ -22,7 +22,7 @@ class StageSeeder extends Seeder
             ['key' => 'wawancara_direktur', 'nama' => 'Wawancara Direktur', 'is_locked_first' => false, 'is_locked_last' => false],
             ['key' => 'tes_disc', 'nama' => 'Tes DiSC', 'is_locked_first' => false, 'is_locked_last' => false],
             ['key' => 'tes_mbti', 'nama' => 'Tes MBTI', 'is_locked_first' => false, 'is_locked_last' => false],
-            ['key' => 'siko_test', 'nama' => 'Siko Test', 'is_locked_first' => false, 'is_locked_last' => false],
+            ['key' => 'siko_test', 'nama' => 'Psikotes', 'is_locked_first' => false, 'is_locked_last' => false],
             ['key' => 'surat_penawaran', 'nama' => 'Surat Penawaran', 'is_locked_first' => false, 'is_locked_last' => false],
             ['key' => 'mcu', 'nama' => 'MCU', 'is_locked_first' => false, 'is_locked_last' => false],
             ['key' => 'onboarding', 'nama' => 'Onboarding', 'is_locked_first' => false, 'is_locked_last' => true],

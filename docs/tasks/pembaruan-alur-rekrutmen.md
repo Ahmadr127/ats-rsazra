@@ -91,32 +91,37 @@ Terakhir update: 2026-12-28
 - [x] Dashboard: baris & nama pelamar dapat diklik
 - [x] Perbaikan 404 (slug pada eager load dashboard)
 - [x] Tes regresi URL pipeline dashboard
-- [ ] Tes form lamaran (poin 1–2)
-- [ ] `npm run build` verifikasi font & dashboard
+- [x] Tes form lamaran (poin 1–2) — `ApplicationSubmissionTest` & `ApplicationStepValidationTest` diperbarui
+- [x] `npm run build` verifikasi font & dashboard
 
 ### Fase 2 — Poin 6 (Siko Test)
-- [ ] Migration + model + factory + relasi + observer
-- [ ] Seeder stage/template/demo/email
-- [ ] Service pipeline + guard + controller kirim link
-- [ ] Controller publik + request + route + view
-- [ ] Panel pipeline + detail tahap + PIC
-- [ ] Tes alur Siko Test + update tes terdampak
+- [x] Migration + model + factory + relasi + observer
+- [x] Seeder stage/template/demo/email
+- [x] Service pipeline + guard + controller kirim link
+- [x] Controller publik + request + route + view
+- [x] Panel pipeline + detail tahap + PIC
+- [x] Tes alur Siko Test (`tests/Feature/SikoTestFlowTest.php`) — 4 passed
 
 ### Fase 3 — Poin 7 (MCU PDF)
-- [ ] Migration + fillable
-- [ ] Dukungan lampiran email
-- [ ] Request + controller + view + seeder email
-- [ ] Update & tambah tes
+- [x] Migration + fillable
+- [x] Dukungan lampiran email (`TemplatedMail` + `EmailNotificationService`)
+- [x] Request + controller + view + seeder email
+- [x] Update & tambah tes MCU/notification — `NotificationDispatchTest`, `OfferingMcuOnboardingTest` lulus
 
 ### Fase 4 — Poin 3 (Penjadwalan wawancara)
-- [ ] Stage + permission + Hak Akses
-- [ ] Seeder template + validasi template
-- [ ] Service pipeline + controller/request jadwal
-- [ ] View panel + detail tahap + PIC
-- [ ] Tes penjadwalan + update tes terdampak
+- [x] Stage + permission + Hak Akses
+- [x] Seeder template + validasi template (pairing + urutan)
+- [x] Service pipeline + controller/request jadwal
+- [x] View panel (`_aksi-penjadwalan`) + detail tahap + PIC
+- [x] Tes penjadwalan + update tes terdampak (`InterviewScheduleTest` disesuaikan, lulus)
 
 ### Fase 5 — Verifikasi akhir
-- [ ] `vendor/bin/pint --dirty --format agent`
-- [ ] `npm run build`
-- [ ] Tes terarah tiap poin
-- [ ] Update file task ini
+- [x] `vendor/bin/pint --dirty --format agent`
+- [x] `npm run build`
+- [x] Tes terarah tiap poin (ExternalTestFlowTest 17 passed, WorkflowTemplateTest 24 passed, InterviewScheduleTest 16 passed, SikoTestFlowTest 4 passed, NotificationDispatchTest 11 passed, OfferingMcuOnboardingTest 22 passed)
+- [x] Update file task ini
+
+## Catatan verifikasi
+- Fase 3/4 mengubah kontrak jadwal: `POST lowongan.mcu.jadwal` kini wajib `surat_pengantar` (PDF), dan `POST lowongan.wawancara.jadwal` kini dijalankan saat tahap `penjadwalan_wawancara_*` aktif (bukan tahap `wawancara_*`).
+- Migration baru: `2026_12_28_093524_create_siko_submissions_table.php`, `2026_12_28_093524_add_surat_pengantar_path_to_application_stages_table.php`.
+- Belum dijalankan: full test suite (`php artisan test --compact`) dan migrasi di DB dev.

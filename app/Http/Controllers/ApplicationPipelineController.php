@@ -108,7 +108,7 @@ class ApplicationPipelineController extends Controller
             return back()->withErrors(['email' => 'Link tersimpan, tetapi email gagal dikirim. Silakan coba kirim ulang.']);
         }
 
-        return back()->with('success', 'Link Siko Test berhasil disimpan dan dikirim ke kandidat.');
+        return back()->with('success', 'Link Psikotes berhasil disimpan dan dikirim ke kandidat.');
     }
 
     private function sendExternalTestLink(

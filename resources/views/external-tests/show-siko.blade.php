@@ -9,8 +9,8 @@
 @endphp
 
 <x-layouts.test
-    title="Siko Test - {{ $vacancy->judul_posisi }}"
-    heading="Siko Test"
+    title="Psikotes - {{ $vacancy->judul_posisi }}"
+    heading="Psikotes"
     position="{{ $vacancy->judul_posisi }}"
     meta="Tes Eksternal"
 >
@@ -40,7 +40,7 @@
         @elseif ($isCompleted)
             <x-ui.card class="text-center">
                 <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f0f7e6] text-[20px] font-bold text-secondary-dark">✓</span>
-                <h1 class="ui-section-title mt-4">Bukti Siko Test Sudah Diterima</h1>
+                <h1 class="ui-section-title mt-4">Bukti Psikotes Sudah Diterima</h1>
                 <p class="ui-help mx-auto mt-2 max-w-md">Terima kasih. Bukti tes Anda telah kami terima dan proses seleksi dilanjutkan otomatis.</p>
                 @if ($submission->proof_uploaded_at)
                     <div class="mt-6 rounded-xl bg-paper p-4 text-left">
@@ -60,7 +60,7 @@
             <x-ui.alert tone="warning" title="Link tes belum tersedia">Link tes eksternal belum lengkap dikirim oleh tim HR. Silakan hubungi tim HR RS Azra untuk informasi lebih lanjut.</x-ui.alert>
         @else
             <x-ui.card>
-                <h1 class="ui-section-title">Siko Test</h1>
+                <h1 class="ui-section-title">Psikotes</h1>
                 <p class="ui-help mt-2">Kerjakan tes melalui dua tautan di bawah ini. Setelah selesai, unggah screenshot atau foto bukti hasil untuk masing-masing tautan pada formulir di halaman ini.</p>
 
                 <div class="mt-4 space-y-3">

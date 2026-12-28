@@ -60,7 +60,7 @@
             'Pipeline' => 'Aksi tahap kandidat pada halaman Pipeline.',
             'Wawancara' => 'Penjadwalan & penilaian wawancara kandidat.',
             'Offering & MCU & Onboarding' => 'Surat penawaran, MCU, dan onboarding karyawan baru.',
-            'Tes' => 'Kirim link tes eksternal (Siko Test / DISC / MBTI), nilai esai, dan putuskan hasil tes kompetensi.',
+            'Tes' => 'Kirim link tes eksternal (Psikotes / DISC / MBTI), nilai esai, dan putuskan hasil tes kompetensi.',
             'Hak Akses' => 'Kelola matriks hak akses ini sendiri.',
             'Peran' => 'Kelola peran (contoh: Admin HR, Manajer HR).',
             'Notifikasi' => 'Siapa saja yang menerima notifikasi internal.',

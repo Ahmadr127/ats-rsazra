@@ -48,9 +48,9 @@ class EmailTemplateSeeder extends Seeder
             ],
             [
                 'key' => 'siko_test_tersedia',
-                'deskripsi' => 'Dikirim ke kandidat saat Admin HR mengirim link Siko Test',
-                'subjek' => 'Siko Test — {judul_lowongan}',
-                'isi' => "Yth. {nama_kandidat},\n\nSiko Test untuk posisi {judul_lowongan} di RS Azra telah tersedia.\n\nSilakan kerjakan tes melalui tautan berikut:\n\nLink 1:\n{link_1}\n\nLink 2:\n{link_2}\n\nCatatan dari HR:\n{catatan}\n\nSetelah selesai, unggah bukti hasil tes untuk masing-masing link melalui halaman berikut:\n{link_upload}\n\nAnda dapat mengunggah 1–5 gambar bukti per link (JPG, JPEG, PNG, atau WEBP) dengan ukuran maksimal 5 MB per gambar. Setelah kedua bukti dikirim, proses seleksi akan dilanjutkan secara otomatis.\n\nSalam,\nTim HR RS Azra",
+                'deskripsi' => 'Dikirim ke kandidat saat Admin HR mengirim link Psikotes',
+                'subjek' => 'Psikotes — {judul_lowongan}',
+                'isi' => "Yth. {nama_kandidat},\n\nPsikotes untuk posisi {judul_lowongan} di RS Azra telah tersedia.\n\nSilakan kerjakan tes melalui tautan berikut:\n\nLink 1:\n{link_1}\n\nLink 2:\n{link_2}\n\nCatatan dari HR:\n{catatan}\n\nSetelah selesai, unggah bukti hasil tes untuk masing-masing link melalui halaman berikut:\n{link_upload}\n\nAnda dapat mengunggah 1–5 gambar bukti per link (JPG, JPEG, PNG, atau WEBP) dengan ukuran maksimal 5 MB per gambar. Setelah kedua bukti dikirim, proses seleksi akan dilanjutkan secara otomatis.\n\nSalam,\nTim HR RS Azra",
             ],
             [
                 'key' => 'wawancara_dijadwalkan',

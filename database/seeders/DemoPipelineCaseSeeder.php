@@ -201,7 +201,7 @@ class DemoPipelineCaseSeeder extends Seeder
             return;
         }
 
-        $candidate = $this->candidate('case-siko@demo.test', 'Kandidat Siko Test (Demo)');
+        $candidate = $this->candidate('case-siko@demo.test', 'Kandidat Psikotes (Demo)');
         $application = $this->makeApplication($vacancy, $snapshotStages, 'siko_test', $candidate);
 
         SikoSubmission::create([

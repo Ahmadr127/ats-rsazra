@@ -222,7 +222,7 @@
             @endif
         @endif
 
-        {{-- ═══ SIKO TEST ═══ --}}
+        {{-- ═══ PSIKOTES ═══ --}}
         @if ($stage->key === 'siko_test')
             @php
                 $submission = $application->sikoSubmission;
@@ -230,7 +230,7 @@
                 $proofs2 = $submission?->proof_paths_2 ?? [];
             @endphp
             @if (! $submission)
-                <div class="py-3 text-xs text-gray-400">Submission Siko Test belum dibuat.</div>
+                <div class="py-3 text-xs text-gray-400">Submission Psikotes belum dibuat.</div>
             @else
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Link 1</dt><dd class="text-xs text-gray-800 min-w-0 break-all">
                     @if ($submission->link_1)

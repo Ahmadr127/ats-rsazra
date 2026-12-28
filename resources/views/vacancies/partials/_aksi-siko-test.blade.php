@@ -1,4 +1,4 @@
-{{-- Aksi Tahap: Siko Test --}}
+{{-- Aksi Tahap: Psikotes --}}
 {{-- Variables: $application, $lowongan, $currentStage --}}
 
 @php
@@ -15,7 +15,7 @@
     <div class="bg-white rounded-xl border border-gray-100 p-5">
         <div class="flex items-start justify-between gap-3 mb-3">
             <div>
-                <h2 class="text-sm font-semibold text-gray-800">Siko Test</h2>
+                <h2 class="text-sm font-semibold text-gray-800">Psikotes</h2>
                 <p class="text-xs text-gray-500 mt-0.5">Kirim dua link tes, lalu kandidat mengunggah bukti untuk tiap link. Tahap berlanjut otomatis setelah kedua bukti diunggah.</p>
             </div>
             @if ($advanceable)
