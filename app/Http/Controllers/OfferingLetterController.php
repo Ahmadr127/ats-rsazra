@@ -87,8 +87,7 @@ class OfferingLetterController extends Controller
             return back()->withErrors(['offering' => 'Gagal mengirim email penawaran. Silakan coba lagi.']);
         }
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', 'Surat penawaran berhasil dikirim ke kandidat.');
     }
 }

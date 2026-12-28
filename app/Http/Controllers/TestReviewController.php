@@ -83,8 +83,7 @@ class TestReviewController extends Controller
             'reserved' => 'ditangguhkan',
         };
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', "Kandidat berhasil {$label}.");
     }
 }

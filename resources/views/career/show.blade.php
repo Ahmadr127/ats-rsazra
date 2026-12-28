@@ -20,12 +20,6 @@
         @if ($vacancy->lulusan)
             <x-ui.badge tone="neutral">Pendidikan Minimal {{ $vacancy->lulusan->label() }}</x-ui.badge>
         @endif
-        @if ($vacancy->created_at->gte(now()->subDays(3)))
-            <x-ui.badge tone="success">Baru</x-ui.badge>
-        @endif
-        @if ($vacancy->tenggat_lamaran->lte(now()->addDays(7)))
-            <x-ui.badge tone="warning">Mendesak</x-ui.badge>
-        @endif
     </div>
 </x-ui.page-hero>
 

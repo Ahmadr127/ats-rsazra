@@ -33,8 +33,7 @@ class ApplicationResumeController extends Controller
             InterviewResult::where('application_stage_id', $stage->id)->update(['is_superseded' => true]);
         });
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', 'Pelamar dilanjutkan. Form wawancara siap diisi kembali.');
     }
 
@@ -69,8 +68,7 @@ class ApplicationResumeController extends Controller
             InterviewResult::whereIn('application_stage_id', $stages->pluck('id'))->update(['is_superseded' => true]);
         });
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', 'Proses dimulai ulang dari screening.');
     }
 

@@ -76,8 +76,7 @@ class McuController extends Controller
             McuStatus::Ditangguhkan => 'ditangguhkan pada tahap MCU',
         };
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', "Kandidat {$label}.");
     }
 }

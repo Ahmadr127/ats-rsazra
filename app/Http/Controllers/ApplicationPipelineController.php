@@ -32,7 +32,7 @@ class ApplicationPipelineController extends Controller
             return back()->withErrors(['pipeline' => $e->getMessage()]);
         }
 
-        return redirect()->route('lowongan.pipeline', $lowongan)->with('success', 'Kandidat berhasil dilanjutkan ke tahap berikutnya.');
+        return back()->with('success', 'Kandidat berhasil dilanjutkan ke tahap berikutnya.');
     }
 
     public function fail(Vacancy $lowongan, Application $application): RedirectResponse
@@ -45,7 +45,7 @@ class ApplicationPipelineController extends Controller
             return back()->withErrors(['pipeline' => $e->getMessage()]);
         }
 
-        return redirect()->route('lowongan.pipeline', $lowongan)->with('success', 'Kandidat telah ditolak dari pipeline.');
+        return back()->with('success', 'Kandidat telah ditolak dari pipeline.');
     }
 
     public function sendDiscLink(SendExternalTestRequest $request, Vacancy $lowongan, Application $application): RedirectResponse

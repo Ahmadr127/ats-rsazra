@@ -92,8 +92,7 @@ class InterviewScheduleController extends Controller
             Notification::send(User::withPermission($decidePermission), new WawancaraDijadwalkan($application, $targetStage));
         }
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', 'Wawancara berhasil dijadwalkan dan notifikasi terkirim.');
     }
 
@@ -162,8 +161,7 @@ class InterviewScheduleController extends Controller
             }
         }
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', 'Jadwal wawancara berhasil diperbarui.');
     }
 

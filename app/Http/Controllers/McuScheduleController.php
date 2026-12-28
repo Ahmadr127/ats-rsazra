@@ -65,8 +65,7 @@ class McuScheduleController extends Controller
             report($e);
         }
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', 'MCU berhasil dijadwalkan dan notifikasi terkirim.');
     }
 }

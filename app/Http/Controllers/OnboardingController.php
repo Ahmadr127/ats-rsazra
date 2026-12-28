@@ -79,8 +79,7 @@ class OnboardingController extends Controller
             return back()->withErrors(['onboarding' => $e->getMessage()]);
         }
 
-        return redirect()
-            ->route('lowongan.pipeline', $lowongan)
+        return back()
             ->with('success', 'Onboarding kandidat telah diselesaikan.');
     }
 }
