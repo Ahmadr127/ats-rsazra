@@ -28,6 +28,7 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\OfferingLetterController;
 use App\Http\Controllers\OfferingResponseController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionBankTemplateController;
 use App\Http\Controllers\QuestionBankTemplateImportController;
 use App\Http\Controllers\RobotsController;
@@ -91,6 +92,9 @@ Route::middleware(['signed.relative', 'throttle:signed-access'])->group(function
 Route::middleware('auth')->group(function () {
     Route::get('/ubah-password', [PasswordChangeController::class, 'show'])->name('password.change');
     Route::post('/ubah-password', [PasswordChangeController::class, 'update'])->name('password.update')->middleware('throttle:5,1');
+
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
