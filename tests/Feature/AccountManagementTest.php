@@ -143,6 +143,53 @@ class AccountManagementTest extends TestCase
         $this->assertNotNull($employee->user_id);
     }
 
+    public function test_account_email_is_optional_unique_and_updatable(): void
+    {
+        $admin = User::factory()->hrAdmin()->create();
+        $employee = Employee::factory()->create(['nama_karyawan' => 'Budi Santoso']);
+
+        $response = $this->actingAs($admin)->post(route('akun.store'), [
+            'employee_id' => $employee->id,
+            'username' => 'budisantoso',
+            'email' => 'kepala.unit@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role_id' => Role::where('key', Role::Employee)->value('id'),
+        ]);
+
+        $response->assertRedirect(route('akun.index'));
+        $this->assertDatabaseHas('users', [
+            'username' => 'budisantoso',
+            'email' => 'kepala.unit@example.com',
+        ]);
+
+        $otherEmployee = Employee::factory()->create();
+        $duplicate = $this->actingAs($admin)->post(route('akun.store'), [
+            'employee_id' => $otherEmployee->id,
+            'username' => 'budisantoso2',
+            'email' => 'kepala.unit@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role_id' => Role::where('key', Role::Employee)->value('id'),
+        ]);
+        $duplicate->assertSessionHasErrors('email');
+
+        $account = User::where('username', 'budisantoso')->firstOrFail();
+        $this->actingAs($admin)->patch(route('akun.update', $account), [
+            'username' => 'budisantoso',
+            'email' => 'baru@example.com',
+            'role_id' => Role::where('key', Role::Employee)->value('id'),
+        ])->assertRedirect(route('akun.index'));
+        $this->assertSame('baru@example.com', $account->fresh()->email);
+
+        $this->actingAs($admin)->patch(route('akun.update', $account), [
+            'username' => 'budisantoso',
+            'email' => '',
+            'role_id' => Role::where('key', Role::Employee)->value('id'),
+        ])->assertRedirect(route('akun.index'));
+        $this->assertNull($account->fresh()->email);
+    }
+
     public function test_username_must_be_unique(): void
     {
         $admin = User::factory()->hrAdmin()->create();

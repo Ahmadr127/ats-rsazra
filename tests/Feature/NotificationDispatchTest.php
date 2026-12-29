@@ -22,6 +22,7 @@ use App\Models\VacancyTest;
 use App\Models\VacancyTestSnapshot;
 use App\Models\WorkflowTemplate;
 use App\Models\WorkflowTemplateSnapshot;
+use App\Services\ApplicationPipelineService;
 use App\Services\EmailNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -313,6 +314,36 @@ class NotificationDispatchTest extends TestCase
         Mail::assertQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'instruksi_mcu'
             && str_contains($mail->body, 'Puasa mulai pukul 22.00, bawa surat pengantar dan KTP.'));
         $this->assertSame('Puasa mulai pukul 22.00, bawa surat pengantar dan KTP.', $application->stages()->where('key', 'mcu')->first()->keterangan_mcu);
+    }
+
+    public function test_pipeline_advance_sends_progress_email_to_unit_head_in_same_unit(): void
+    {
+        Mail::fake();
+
+        $unit = Unit::factory()->create();
+        $otherUnit = Unit::factory()->create();
+
+        $unitHead = $this->makeUnitHead($unit);
+        $unitHead->update(['email' => 'kepala.unit@example.com']);
+
+        $otherUnitHead = $this->makeUnitHead($otherUnit);
+        $otherUnitHead->update(['email' => 'kepala.lain@example.com']);
+
+        $headWithoutEmail = $this->makeUnitHead($unit);
+        $headWithoutEmail->update(['email' => null]);
+
+        $vacancy = $this->createVacancy(['lamaran', 'skrining_cv_hr', 'onboarding'], $unit);
+        $application = $this->makeApplication($vacancy);
+
+        app(ApplicationPipelineService::class)->advance($application);
+
+        Mail::assertQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'progress_rekrutmen'
+            && collect($mail->to)->contains('address', 'kepala.unit@example.com')
+            && str_contains($mail->body, 'Lanjut ke tahap Onboarding')
+            && str_contains($mail->body, $application->candidate->nama_lengkap));
+
+        Mail::assertNotQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'progress_rekrutmen'
+            && collect($mail->to)->contains('address', 'kepala.lain@example.com'));
     }
 
     public function test_onboarding_invitation_sends_undangan_onboarding_email_to_candidate(): void

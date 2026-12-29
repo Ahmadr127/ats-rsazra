@@ -191,6 +191,8 @@ final class Permissions
     // Notifications
     public const NOTIFICATION_RESERVED_REMINDER = 'notification.reserved-reminder';
 
+    public const NOTIFICATION_RECRUITMENT_PROGRESS = 'notification.recruitment-progress';
+
     // Audit log
     public const AUDIT_LOG_VIEW = 'audit-log.view';
 
@@ -311,6 +313,7 @@ final class Permissions
             self::ROLE_DELETE => ['label' => 'Hapus peran', 'group' => 'Peran', 'roles' => [$H]],
 
             self::NOTIFICATION_RESERVED_REMINDER => ['label' => 'Terima pengingat kandidat ditangguhkan', 'group' => 'Notifikasi', 'roles' => [$H]],
+            self::NOTIFICATION_RECRUITMENT_PROGRESS => ['label' => 'Terima laporan progress rekrutmen via email', 'group' => 'Notifikasi', 'roles' => [$U]],
 
             self::AUDIT_LOG_VIEW => ['label' => 'Lihat log audit', 'group' => 'Log Audit', 'roles' => [$H]],
         ];

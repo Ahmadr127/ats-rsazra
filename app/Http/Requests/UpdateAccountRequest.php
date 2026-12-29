@@ -27,6 +27,12 @@ class UpdateAccountRequest extends FormRequest
                 'max:50',
                 Rule::unique('users', 'username')->ignore($this->route('user')),
             ],
+            'email' => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($this->route('user')),
+            ],
             'role_id' => ['required', 'integer', Rule::exists('roles', 'id')],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
@@ -39,6 +45,7 @@ class UpdateAccountRequest extends FormRequest
     {
         return [
             'username' => 'Username',
+            'email' => 'Email',
             'role_id' => 'Peran',
             'password' => 'Kata Sandi Baru',
         ];

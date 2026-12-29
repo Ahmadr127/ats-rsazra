@@ -25,6 +25,7 @@ class StoreAccountRequest extends FormRequest
                 Rule::exists('employees', 'id')->whereNull('user_id'),
             ],
             'username' => ['required', 'string', 'max:50', 'unique:users,username'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role_id' => ['required', 'integer', Rule::exists('roles', 'id')],
         ];
@@ -38,6 +39,7 @@ class StoreAccountRequest extends FormRequest
         return [
             'employee_id' => 'Karyawan',
             'username' => 'Username',
+            'email' => 'Email',
             'password' => 'Kata Sandi',
             'role_id' => 'Peran',
         ];

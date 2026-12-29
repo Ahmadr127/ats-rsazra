@@ -19,11 +19,34 @@ class StoreApplicationRequest extends FormRequest
     }
 
     /**
+     * Strip formatting characters (spaces, dashes, dots, parentheses) from a
+     * phone number, keeping a leading + country code. Shared with the
+     * per-step validation endpoint, which validates raw request data and
+     * therefore bypasses prepareForValidation().
+     */
+    public static function normalizePhoneNumber(?string $phone): ?string
+    {
+        if ($phone === null) {
+            return null;
+        }
+
+        return preg_replace('/[\s().-]/', '', trim($phone));
+    }
+
+    /**
      * Drop completely blank informal education rows so an accidentally added
      * empty row does not trigger partial-fill validation errors.
      */
     protected function prepareForValidation(): void
     {
+        // Normalize the candidate's own phone number so formatted input such
+        // as "+62 812-3456-7890" validates and is stored as "+6281234567890".
+        if (is_string($this->input('no_telepon'))) {
+            $this->merge([
+                'no_telepon' => self::normalizePhoneNumber($this->input('no_telepon')),
+            ]);
+        }
+
         $rows = $this->input('informal_educations');
 
         if (! is_array($rows)) {
@@ -117,7 +140,7 @@ class StoreApplicationRequest extends FormRequest
             'golongan_darah' => ['nullable', Rule::enum(GolonganDarah::class)],
             'alamat_ktp' => ['required', 'string', 'max:500'],
             'alamat_domisili' => ['required', 'string', 'max:500'],
-            'no_telepon' => ['required', 'string', 'max:20'],
+            'no_telepon' => ['required', 'string', 'max:20', 'regex:/^(\+62|62|0)8\d{8,12}$/'],
             'email' => ['required', 'email', 'max:255'],
             'no_ktp' => ['required', 'string', 'size:16'],
             'npwp' => ['nullable', 'string', 'max:30'],
@@ -228,6 +251,16 @@ class StoreApplicationRequest extends FormRequest
             'social_media_accounts.*.link' => ['required', 'string', 'max:500'],
             'sumber_informasi' => ['required', 'string', 'max:100'],
             'pernyataan' => ['accepted'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'no_telepon.regex' => 'Nomor telepon/HP harus berupa nomor HP Indonesia yang valid (contoh: 081234567890).',
         ];
     }
 

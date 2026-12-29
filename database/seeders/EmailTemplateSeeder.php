@@ -83,6 +83,12 @@ class EmailTemplateSeeder extends Seeder
                 'isi' => "Yth. {nama_kandidat},\n\nSebagai bagian dari proses rekrutmen untuk posisi {judul_lowongan}, Anda diwajibkan mengikuti pemeriksaan kesehatan (MCU).\n\nDetail MCU:\nTanggal & Waktu: {jadwal_mcu}\nLokasi: {lokasi_mcu}\n\nKeterangan MCU:\n{keterangan_mcu}\n\nSurat pengantar MCU terlampir pada email ini. Harap bawa surat pengantar saat pelaksanaan MCU.\n\nMohon hadir tepat waktu. Jika ada kendala, segera hubungi tim HR kami.\n\nPantau status lamaran Anda di:\n{link_status}\n\nSalam,\nTim HR RS Azra",
             ],
             [
+                'key' => 'progress_rekrutmen',
+                'deskripsi' => 'Dikirim ke Kepala Unit (pemegang permission notification.recruitment-progress) saat ada pembaruan tahap kandidat di unitnya',
+                'subjek' => 'Progress Rekrutmen — {judul_lowongan}',
+                'isi' => "Yth. {nama_penerima},\n\nBerikut pembaruan progress rekrutmen di unit {nama_unit}:\n\nKandidat: {nama_kandidat}\nLowongan: {judul_lowongan}\nTahap: {tahap}\nStatus: {status_progress}\n\nLihat detail pipeline kandidat:\n{link_pipeline}\n\nSalam,\nTim HR RS Azra",
+            ],
+            [
                 'key' => 'undangan_onboarding',
                 'deskripsi' => 'Dikirim ke kandidat yang diterima dengan informasi onboarding',
                 'subjek' => 'Selamat Datang di RS Azra — Informasi Onboarding',

@@ -33,10 +33,18 @@ class ValidateApplicationStepController extends Controller
 
         $formRequest = StoreApplicationRequest::createFrom($request);
 
+        $data = $request->all();
+
+        // Validator::make() bypasses the FormRequest lifecycle, so apply the
+        // same phone normalization prepareForValidation() would do on submit.
+        if (is_string($data['no_telepon'] ?? null)) {
+            $data['no_telepon'] = StoreApplicationRequest::normalizePhoneNumber($data['no_telepon']);
+        }
+
         $validator = Validator::make(
-            $request->all(),
+            $data,
             $formRequest->rulesForStep($step),
-            [],
+            $formRequest->messages(),
             $formRequest->attributes(),
         );
 

@@ -43,6 +43,7 @@ class SimutuOrganisasiSeeder extends Seeder
                     ['username' => $row['username']],
                     [
                         'name' => $row['nama_lengkap'],
+                        'email' => $row['email'] ?? null,
                         'password' => $row['password'],
                         'role_id' => Role::firstOrCreate(
                             ['key' => $roleKey],

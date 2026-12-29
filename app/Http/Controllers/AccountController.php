@@ -82,6 +82,7 @@ class AccountController extends Controller
         $user = User::create([
             'name' => $employee->nama_karyawan,
             'username' => $request->username,
+            'email' => $request->email ?: null,
             'password' => $request->password,
             'role_id' => $request->role_id,
             'must_change_password' => true,
@@ -110,6 +111,7 @@ class AccountController extends Controller
 
         $data = [
             'username' => $validated['username'],
+            'email' => $validated['email'] ?? null,
             'role_id' => $validated['role_id'],
         ];
 

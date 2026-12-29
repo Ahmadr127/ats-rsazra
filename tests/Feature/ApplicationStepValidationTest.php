@@ -77,6 +77,30 @@ class ApplicationStepValidationTest extends TestCase
             ->assertJson(['ok' => true]);
     }
 
+    public function test_step1_rejects_invalid_phone_numbers(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->publishedVacancy();
+
+        foreach (['12345', '08123', 'abcdefghij', '0211234567', '+628123', '0812-3456'] as $invalidPhone) {
+            $this->validate($vacancy, array_merge($this->step1Payload(), ['no_telepon' => $invalidPhone]))
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('no_telepon');
+        }
+    }
+
+    public function test_step1_accepts_formatted_indonesian_mobile_numbers(): void
+    {
+        $this->seedStages();
+        $vacancy = $this->publishedVacancy();
+
+        foreach (['081234567890', '0812-3456-7890', '+62 812 3456 7890', '6281234567890'] as $validPhone) {
+            $this->validate($vacancy, array_merge($this->step1Payload(), ['no_telepon' => $validPhone]))
+                ->assertOk()
+                ->assertJson(['ok' => true]);
+        }
+    }
+
     public function test_invalid_step1_returns_422_with_field_errors(): void
     {
         $this->seedStages();

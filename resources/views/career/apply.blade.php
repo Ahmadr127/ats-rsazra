@@ -420,8 +420,11 @@
                     <div class="form-row cols-2">
                         <div class="field">
                             <label for="no_telepon">Telepon/HP <span class="req">*</span></label>
-                            <input id="no_telepon" name="no_telepon" type="text" value="{{ old('no_telepon') }}"
-                                   placeholder="08xxxxxxxxxx" class="{{ $errors->has('no_telepon') ? 'error' : '' }}">
+                            <input id="no_telepon" name="no_telepon" type="tel" value="{{ old('no_telepon') }}"
+                                   placeholder="08xxxxxxxxxx" inputmode="numeric" autocomplete="tel"
+                                   pattern="[+0-9][0-9\s().-]*" maxlength="20"
+                                   title="Masukkan nomor HP Indonesia yang valid, contoh: 081234567890"
+                                   class="{{ $errors->has('no_telepon') ? 'error' : '' }}">
                             @error('no_telepon')<p class="field-error">{{ $message }}</p>@enderror
                         </div>
                         <div class="field">
