@@ -1,0 +1,8 @@
+utilities Tailwind: 238
+class dipakai career: 401
+KOLISI: 5
+  .bg-bottom => .bg-bottom,.bg-right{background-repeat:no-repeat} || .bg-bottom{background-position:bottom}
+  .bg-left => .bg-left{background-repeat:no-repeat;background-position:0} || .bg-left { left: 0px; }
+  .bg-right => .bg-right{background-position:100%} || .bg-right{background-repeat:no-repeat}
+  .bg-top => .bg-top{background-repeat:no-repeat} || .bg-top{background-position:top}
+  .container => .container { margin: 0px; } || .container .custom-btn { border-radius: 0px 0.5rem 0.5rem 0px; }

@@ -1,0 +1,2 @@
+total dicek: 63, kolisi: 1
+.grid => .grid { border-bottom-left-radius: 0.5rem; border-top-left-radius: 0.5rem; }

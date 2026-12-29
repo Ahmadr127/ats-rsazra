@@ -1,0 +1,10 @@
+const fs = require('fs');
+const c = fs.readFileSync('public/css/azra-landing.css', 'utf8');
+const cut = c.indexOf('/* === Azra:');
+const s = c.slice(0, cut);
+console.log('total bytes', c.length, '| scrape', cut, '| blok Azra', (c.match(/\/\* === Azra:/g) || []).length);
+console.log('rule scrape', (s.match(/\{[^{}]*\}/g) || []).length);
+console.log('font-face', (s.match(/@font-face/g) || []).length);
+console.log('url(/images', (s.match(/url\(["']?\/images/g) || []).length);
+console.log('url(/fonts', (s.match(/url\(["']?\/fonts/g) || []).length);
+console.log('media queries', (s.match(/@media/g) || []).length);

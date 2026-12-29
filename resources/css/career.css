@@ -1,0 +1,20 @@
+﻿@layer theme, scrape, utilities;
+
+@import "../../public/css/azra-landing.css" layer(scrape);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "../views/career/*.blade.php";
+@source "../views/components/career/*.blade.php";
+@source "../views/components/layouts/career.blade.php";
+
+/* Breakpoint turunan CSS scrape: 62em = 992px (mobile/tablet-down) */
+@custom-variant tab (@media (max-width: 62em));
+
+@theme {
+    --color-azra: #007774;
+    --color-azra-dark: #00524f;
+    --color-azra-line: #e8f5f4;
+    --color-azra-ink: #1c1d21;
+    --color-azra-muted: #717276;
+}

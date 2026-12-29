@@ -1,0 +1,18 @@
+.iWpMyl .searchInput input {border-radius: 0.5rem 0px 0px 0.5rem; padding-left: 30px !important;}
+.iWpMyl .searchInput input::-webkit-input-placeholder {font-style: italic;}
+.iWpMyl .searchInput input::placeholder {font-style: italic;}
+.iWpMyl .searchInputHide input {border-radius: 0.5rem !important;}
+.iWpMyl .searchInput input {border-radius: 0.5rem 0px 0px;}
+.iWpMyl .searchInput input {border-radius: 0.5rem 0.5rem 0px 0px;}
+.iWpMyl .searchInputDropdown input {border-radius: 0.5rem;}
+.iWpMyl .search-btn, .iWpMyl .search-btn:hover, .iWpMyl .search-btn:focus, .iWpMyl .search-btn:active {border-radius: 0.5rem; background-color: rgb(0, 119, 116); color: white; border: 0.125rem solid white; overflow: hidden; white-space: pre-wrap; height: auto; padding-top: 0.25rem; }
+.iWpMyl .search-btn:hover {color: white; background-color: rgb(0, 119, 116); border: 0.125rem solid white;}
+.ixYEga .searchInput input {border-radius: 0.5rem 0px 0px 0.5rem; padding-left: 30px !important;}
+.ixYEga .searchInput input::-webkit-input-placeholder {font-style: italic;}
+.ixYEga .searchInput input::placeholder {font-style: italic;}
+.ixYEga .searchInputHide input {border-radius: 0.5rem !important;}
+.ixYEga .searchInput input {border-radius: 0.5rem 0px 0px;}
+.ixYEga .searchInput input {border-radius: 0.5rem 0.5rem 0px 0px;}
+.ixYEga .searchInputDropdown input {border-radius: 0.5rem;}
+.ixYEga .search-btn, .ixYEga .search-btn:hover, .ixYEga .search-btn:focus, .ixYEga .search-btn:active {border-radius: 0.5rem; background-color: rgb(0, 119, 116); color: white; border: 0px; overflow: hidden; white-space: pre-wrap;}
+.ixYEga .search-btn:hover {color: white; background-color: rgb(0, 119, 116); border: 0px;}

@@ -1,0 +1,10 @@
+.iWpMyl .searchInput input {border-radius: 0.5rem 0px 0px 0.5rem; padding-left: 30px !important;}
+.iWpMyl .searchInput input::-webkit-input-placeholder {font-style: italic;}
+.iWpMyl .searchInput input::placeholder {font-style: italic;}
+.iWpMyl .searchInput input {border-radius: 0.5rem 0px 0px;}
+.iWpMyl .searchInput input {border-radius: 0.5rem 0.5rem 0px 0px;}
+.ixYEga .searchInput input {border-radius: 0.5rem 0px 0px 0.5rem; padding-left: 30px !important;}
+.ixYEga .searchInput input::-webkit-input-placeholder {font-style: italic;}
+.ixYEga .searchInput input::placeholder {font-style: italic;}
+.ixYEga .searchInput input {border-radius: 0.5rem 0px 0px;}
+.ixYEga .searchInput input {border-radius: 0.5rem 0.5rem 0px 0px;}

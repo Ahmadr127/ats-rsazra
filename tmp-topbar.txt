@@ -1,0 +1,3 @@
+.WSoUP .isomorphicTopbarNon {display: none;}
+.WSoUP .isomorphicTopbar {display: flex; -webkit-box-pack: justify; justify-content: space-between; -webkit-box-align: center; align-items: center; background-color: rgb(255, 255, 255); }
+.WSoUP .isomorphicTopbar {display: flex; -webkit-box-pack: justify; justify-content: space-between; padding: 0px 5%; height: 3.5rem !important;}

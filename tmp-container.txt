@@ -1,0 +1,40 @@
+.eFaAeO .container {margin: 0px;}
+.eFaAeO .container .custom-btn {border-radius: 0px 0.5rem 0.5rem 0px;}
+.oOAcJ .container {margin: 1rem 8% 0.5rem;}
+.oOAcJ .container .custom-btn {border-radius: 0px 0.5rem 0.5rem 0px;}
+.oOAcJ .container {margin: 1.25rem 5%;}
+.fnrYHb .container {z-index: 1001; width: 600px; position: fixed; background-color: white; padding: 1.438rem; box-shadow: rgba(0, 0, 0, 0.08) 0px 0.5rem 1.5rem; border-radius: 1rem; display: none; top: 50%; left: 50%; tr}
+.fnrYHb .container {max-width: 100%; padding: 4%;}
+.fnrYHb .container {width: 90%; overflow-y: auto; max-height: 95%;}
+.iEwQFI .container {width: 100vw;}
+.iEwQFI .container {width: 200vw;}
+.iEwQFI .container {width: 300vw;}
+.iEwQFI .container {width: 400vw;}
+.loKgbY .container {z-index: 1001; position: fixed; background-color: white; padding: 1.438rem; box-shadow: rgba(0, 0, 0, 0.08) 0px 0.5rem 1.5rem; border-radius: 1rem; display: none; top: 50%; left: 50%; transform: trans}
+.loKgbY .container {max-width: 90%; padding: 4%;}
+.loKgbY .container {width: 90%; overflow-y: auto; max-height: 95%;}
+.jvCHxE .container {margin: 1.5% 8%;}
+.jvCHxE .container .input-search-agenda {background-color: white; height: 100%; border: 1px solid rgb(223, 226, 230); border-radius: 8px; display: flex;}
+.jvCHxE .container .input-search-agenda .icon-wrapper {display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center;}
+.jvCHxE .container .input-search-agenda input {width: 100%; height: 2rem; border: 0px;}
+.jvCHxE .container .input-search-agenda input:focus {outline: none;}
+.jvCHxE .container .input-search-agenda input::-webkit-input-placeholder {font-style: italic; color: rgb(217, 217, 217);}
+.jvCHxE .container .input-search-agenda input::placeholder {font-style: italic; color: rgb(217, 217, 217);}
+.jvCHxE .container .button-search-agenda {width: 100%; background-color: rgb(0, 119, 116); border-radius: 8px; padding: 0.5rem 1rem; color: white; border: 0px; cursor: pointer;}
+.jvCHxE .container {margin: 1.25rem 5%;}
+.eOiLGn .container {display: flex; width: 400%; transform: translateX(0%);}
+.dcQoNM .container {display: flex; width: 400%; transform: translateX(-25%);}
+.cKctgE .container {display: flex; width: 400%; transform: translateX(-50%);}
+.JitwB .container {display: flex; width: 400%; transform: translateX(-75%);}
+.gAJkPJ .container {z-index: 1001; position: fixed; background-color: white; padding: 1.438rem; box-shadow: rgba(0, 0, 0, 0.08) 0px 0.5rem 1.5rem; border-radius: 1rem; display: none; top: 50%; left: 50%; transform: trans}
+.gAJkPJ .container {max-width: 90%; padding: 4%;}
+.gAJkPJ .container {width: 90%; overflow-y: auto; max-height: 95%;}
+.xMSAa .container {margin: 1.5% 8%;}
+.xMSAa .container .input-search-agenda {background-color: white; height: 100%; border: 1px solid rgb(223, 226, 230); border-radius: 8px; display: flex;}
+.xMSAa .container .input-search-agenda .icon-wrapper {display: flex; -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center;}
+.xMSAa .container .input-search-agenda input {width: 100%; height: 2rem; border: 0px;}
+.xMSAa .container .input-search-agenda input:focus {outline: none;}
+.xMSAa .container .input-search-agenda input::-webkit-input-placeholder {font-style: italic; color: rgb(217, 217, 217);}
+.xMSAa .container .input-search-agenda input::placeholder {font-style: italic; color: rgb(217, 217, 217);}
+.xMSAa .container .button-search-agenda {width: 100%; background-color: rgb(0, 119, 116); border-radius: 8px; padding: 0.5rem 1rem; color: white; border: 0px; cursor: pointer;}
+.xMSAa .container {margin: 1.25rem 5%;}
