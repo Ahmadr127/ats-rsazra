@@ -50,7 +50,15 @@ use App\Models\Vacancy;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [CareerController::class, 'index'])->name('home');
+Route::get('/', [CareerController::class, 'landing'])->name('home');
+
+// Halaman publik statis (mengikuti tata letak career.astra.co.id).
+Route::middleware('throttle:public-browse')->group(function () {
+    Route::get('/lowongan-kerja', [CareerController::class, 'lowongan'])->name('lowongan-kerja.index');
+    Route::get('/lowongan-kerja/{slug}', [CareerController::class, 'lowonganDetail'])->name('lowongan-kerja.show');
+    Route::get('/program-kami', [CareerController::class, 'programKami'])->name('program.index');
+    Route::get('/pusat-bantuan', [CareerController::class, 'pusatBantuan'])->name('bantuan.index');
+});
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/tes/{token}', [TestController::class, 'show'])->name('tes.show')->middleware('throttle:token-access');

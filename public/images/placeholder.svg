@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Placeholder">
+  <defs>
+    <pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="40" height="40" fill="#e8f5f4"/>
+      <rect width="20" height="40" fill="#dceeed"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#p)"/>
+  <g fill="none" stroke="#9dc6c3" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="300" y="210" width="200" height="160" rx="14"/>
+    <circle cx="352" cy="262" r="16"/>
+    <path d="M312 350l60-62 42 44 34-32 42 50"/>
+  </g>
+</svg>
