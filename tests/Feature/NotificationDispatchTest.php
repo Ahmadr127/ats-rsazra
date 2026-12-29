@@ -305,10 +305,14 @@ class NotificationDispatchTest extends TestCase
         $this->actingAs($admin)->post(route('lowongan.mcu.jadwal', [$vacancy, $application]), [
             'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
             'lokasi' => 'RS Azra Lt. 2',
+            'keterangan_mcu' => 'Puasa mulai pukul 22.00, bawa surat pengantar dan KTP.',
             'surat_pengantar' => UploadedFile::fake()->create('surat-pengantar.pdf', 100, 'application/pdf'),
         ]);
 
         $this->assertMailQueuedTo('instruksi_mcu', $candidateEmail);
+        Mail::assertQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'instruksi_mcu'
+            && str_contains($mail->body, 'Puasa mulai pukul 22.00, bawa surat pengantar dan KTP.'));
+        $this->assertSame('Puasa mulai pukul 22.00, bawa surat pengantar dan KTP.', $application->stages()->where('key', 'mcu')->first()->keterangan_mcu);
     }
 
     public function test_onboarding_invitation_sends_undangan_onboarding_email_to_candidate(): void

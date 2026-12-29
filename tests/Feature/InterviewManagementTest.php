@@ -547,7 +547,37 @@ class InterviewManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Kriteria Umum');
-        $response->assertSee($template->items->first()->teks);
+        $response->assertSee('1. '.$template->items->first()->teks);
+    }
+
+    public function test_stage_detail_numbers_interview_criteria_and_readiness_answers(): void
+    {
+        $this->seedStages();
+        $unit = Unit::factory()->create();
+        $admin = User::factory()->withRole(Role::HrAdmin)->create();
+        $unitHead = $this->makeUnitHead($unit);
+        $vacancy = $this->createVacancy($unit);
+        $application = $this->makeAtInterviewStage($vacancy, 'wawancara_user', $unitHead);
+        $application->stages()->where('key', 'wawancara_user')->update([
+            'jadwal' => now()->addDays(2),
+            'lokasi' => 'Ruang Meeting',
+        ]);
+
+        $stage = $application->stages()->where('key', 'wawancara_user')->firstOrFail();
+        $result = InterviewResult::factory()->create([
+            'application_id' => $application->id,
+            'application_stage_id' => $stage->id,
+            'interviewer_id' => $unitHead->id,
+            'keputusan' => 'lulus',
+        ]);
+        $result->ratings()->create(['nama_kriteria' => 'Komunikasi', 'nilai' => 3]);
+        $result->readinessAnswers()->create(['pertanyaan' => 'Bersedia ditempatkan di luar kota?', 'jawaban' => true]);
+
+        $response = $this->actingAs($admin)->get(route('lowongan.pipeline.tahap', [$vacancy, $application, $stage]));
+
+        $response->assertOk();
+        $response->assertSee('1. Komunikasi');
+        $response->assertSee('1. Bersedia ditempatkan di luar kota?');
     }
 
     // â”€â”€ Record Interview Result: Pass â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

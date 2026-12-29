@@ -4,6 +4,11 @@
 @php
     $isWawancaraUser = $currentStage->key === \App\Support\InterviewStageMap::USER;
     $allowReschedule = $allowReschedule ?? false;
+    $resendPermission = \App\Support\InterviewStageMap::schedulePermissionForStage($currentStage->key);
+    $canResendEmail = $allowReschedule
+        && $currentStage->jadwal
+        && (($resendPermission && auth()->user()->hasPermission($resendPermission))
+            || auth()->user()->hasPermission(\App\Support\Permissions::INTERVIEW_RESCHEDULE));
 @endphp
 
 <div class="bg-white rounded-xl border border-gray-100 p-5 mb-4">
@@ -24,6 +29,16 @@
             </div>
         @endif
     </dl>
+    @if ($canResendEmail)
+        <form action="{{ route('lowongan.wawancara.jadwal.kirim-ulang', [$lowongan, $application]) }}" method="POST" class="mt-3 pt-3 border-t border-gray-100">
+            @csrf
+            <button type="submit"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-700 border border-primary-200 bg-primary-50 hover:bg-primary-100 rounded-lg px-3 py-1.5 transition-colors cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+                Kirim Ulang Email
+            </button>
+        </form>
+    @endif
 </div>
 
 @if ($allowReschedule && $isWawancaraUser)

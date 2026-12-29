@@ -16,6 +16,7 @@ use App\Support\InterviewStageMap;
 use App\Support\Permissions;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
@@ -165,7 +166,52 @@ class InterviewScheduleController extends Controller
             ->with('success', 'Jadwal wawancara berhasil diperbarui.');
     }
 
-    private function notifyCandidateScheduled(Application $application, ApplicationStage $stage): void
+    /**
+     * Re-send the schedule email to the candidate for the currently active
+     * interview stage (user, HR manager, or director). The payload is built
+     * from the stage's current jadwal/lokasi, so it always reflects the
+     * latest (possibly rescheduled) values.
+     */
+    public function resendEmail(Request $request, Vacancy $lowongan, Application $application): RedirectResponse
+    {
+        abort_if($application->vacancy_id !== $lowongan->id, 404);
+
+        $application->load(['candidate', 'vacancy.unit', 'stages']);
+
+        $stage = $application->stages
+            ->whereIn('key', InterviewStageMap::keys())
+            ->where('status', ApplicationStageStatus::Aktif)
+            ->first();
+
+        $schedulePermission = $stage
+            ? InterviewStageMap::schedulePermissionForStage($stage->key)
+            : null;
+
+        abort_if(
+            ! $schedulePermission
+            || (! $request->user()->hasPermission($schedulePermission)
+                && ! $request->user()->hasPermission(Permissions::INTERVIEW_RESCHEDULE)),
+            403,
+        );
+
+        if (! $stage->jadwal || $stage->hasInterviewResult()) {
+            return back()->withErrors(['jadwal' => 'Belum ada jadwal wawancara yang dapat dikirim ulang.']);
+        }
+
+        if (! $this->notifyCandidateScheduled($application, $stage)) {
+            return back()->withErrors(['jadwal' => 'Email jadwal wawancara gagal dikirim. Silakan coba lagi.']);
+        }
+
+        Log::notice('Interview schedule email resent', array_merge(LogContext::make(), [
+            'application_id' => $application->id,
+            'stage_id' => $stage->id,
+            'stage_key' => $stage->key,
+        ]));
+
+        return back()->with('success', 'Email jadwal wawancara berhasil dikirim ulang ke kandidat.');
+    }
+
+    private function notifyCandidateScheduled(Application $application, ApplicationStage $stage): bool
     {
         try {
             $this->emailNotificationService->dispatch('wawancara_dijadwalkan', $application->candidate->email, [
@@ -180,6 +226,8 @@ class InterviewScheduleController extends Controller
                 'candidate_id' => $application->candidate->id,
                 'stage_key' => $stage->key,
             ]));
+
+            return true;
         } catch (\Throwable $e) {
             Log::error('Failed to send interview schedule email', array_merge(LogContext::make(), [
                 'application_id' => $application->id,
@@ -188,6 +236,8 @@ class InterviewScheduleController extends Controller
             ]));
 
             report($e);
+
+            return false;
         }
     }
 }

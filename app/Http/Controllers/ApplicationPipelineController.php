@@ -90,7 +90,7 @@ class ApplicationPipelineController extends Controller
         ]);
 
         try {
-            $this->emailNotificationService->dispatch(
+            $sent = $this->emailNotificationService->dispatch(
                 'siko_test_tersedia',
                 $application->candidate->email,
                 [
@@ -102,6 +102,10 @@ class ApplicationPipelineController extends Controller
                     'catatan' => $submission->catatan ?? '',
                 ],
             );
+
+            if (! $sent) {
+                return back()->withErrors(['email' => 'Link tersimpan, tetapi email gagal dikirim. Silakan coba kirim ulang.']);
+            }
         } catch (\Throwable $e) {
             report($e);
 
@@ -152,7 +156,7 @@ class ApplicationPipelineController extends Controller
         ]);
 
         try {
-            $this->emailNotificationService->dispatch(
+            $sent = $this->emailNotificationService->dispatch(
                 $isDisc ? 'tes_disc_tersedia' : 'tes_mbti_tersedia',
                 $application->candidate->email,
                 [
@@ -163,6 +167,10 @@ class ApplicationPipelineController extends Controller
                     'catatan' => $submission->catatan ?? '',
                 ],
             );
+
+            if (! $sent) {
+                return back()->withErrors(['email' => 'Link tersimpan, tetapi email gagal dikirim. Silakan coba kirim ulang.']);
+            }
         } catch (\Throwable $e) {
             report($e);
 

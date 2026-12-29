@@ -131,7 +131,7 @@
             @foreach ($assignedTemplates as $template)
                 <div class="mb-4 space-y-3">
                     <p class="text-[10px] font-medium text-gray-700 uppercase tracking-wide">{{ $template->nama }}</p>
-                    @foreach ($template->items as $item)
+                    @foreach ($template->items as $itemIndex => $item)
                         @php
                             $ratingKey = $template->id.'|'.$item->teks;
                             $oldRating = $oldBelongsToThisForm ? old("ratings.{$ratingIndex}.nilai") : null;
@@ -141,7 +141,7 @@
                         @endphp
                         <div>
                             <label class="block text-xs text-gray-700 mb-1">
-                                {{ $item->teks }}
+                                {{ $itemIndex + 1 }}. {{ $item->teks }}
                                 <span class="text-red-500">*</span>
                             </label>
                             <input type="hidden" name="ratings[{{ $ratingIndex }}][interview_template_id]" value="{{ $template->id }}">
@@ -179,7 +179,7 @@
                     @foreach ($assignedReadinessTemplates as $readinessTemplate)
                         <div class="mb-3 space-y-2">
                             <p class="text-[10px] font-medium text-gray-700 uppercase tracking-wide">{{ $readinessTemplate->nama }}</p>
-                            @foreach ($readinessTemplate->items as $readinessItem)
+                            @foreach ($readinessTemplate->items as $readinessItemIndex => $readinessItem)
                                 @php
                                     $readinessKey = $readinessTemplate->id.'|'.$readinessItem->teks;
                                     $oldJawaban = $oldBelongsToThisForm ? old("readiness_answers.{$readinessIndex}.jawaban") : null;
@@ -189,7 +189,7 @@
                                 @endphp
                                 <div>
                                     <label class="block text-xs text-gray-700 mb-1">
-                                        {{ $readinessItem->teks }}
+                                        {{ $readinessItemIndex + 1 }}. {{ $readinessItem->teks }}
                                         <span class="text-red-500">*</span>
                                     </label>
                                     <input type="hidden" name="readiness_answers[{{ $readinessIndex }}][interview_template_id]" value="{{ $readinessTemplate->id }}">

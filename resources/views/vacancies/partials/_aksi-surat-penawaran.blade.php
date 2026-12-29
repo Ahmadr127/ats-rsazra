@@ -82,12 +82,16 @@
                         Gaji <span class="text-red-500">*</span>
                     </label>
                     <input
+                        id="gaji"
                         type="text"
                         name="gaji"
                         value="{{ old('gaji', $offering?->gaji) }}"
                         placeholder="contoh: Rp 5.000.000"
+                        inputmode="numeric"
+                        autocomplete="off"
                         class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 placeholder:text-gray-400"
                     >
+                    <p class="mt-1 text-[11px] text-gray-400">Ketik angka saja, format nominal akan otomatis menjadi Rupiah (contoh: Rp 5.000.000).</p>
                     @error('gaji')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -151,6 +155,30 @@
             >
                 Kirim Surat Penawaran
             </button>
+
+            <script>
+                (function () {
+                    var input = document.getElementById('gaji');
+                    if (!input) return;
+
+                    function formatNominal(value) {
+                        var digits = value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                        if (!digits) return '';
+
+                        return 'Rp ' + Number(digits).toLocaleString('id-ID');
+                    }
+
+                    function applyFormat() {
+                        var formatted = formatNominal(input.value);
+                        input.value = formatted;
+                        try { input.setSelectionRange(formatted.length, formatted.length); } catch (e) {}
+                    }
+
+                    input.addEventListener('input', applyFormat);
+
+                    if (input.value) applyFormat();
+                })();
+            </script>
         </form>
     @else
         <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">

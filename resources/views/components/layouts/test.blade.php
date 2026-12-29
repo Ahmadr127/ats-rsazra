@@ -36,11 +36,14 @@
 <body class="min-h-screen bg-paper text-ink antialiased">
     <header class="sticky top-0 z-50 w-full border-b border-line bg-white">
         <div class="ui-shell flex items-center justify-between gap-4 py-3">
-            <div class="min-w-0">
-                <p class="text-[14px] font-semibold text-ink">{{ $heading }}</p>
-                @if ($position)
-                    <p class="truncate text-[13px] text-ink-3">{{ $position }}</p>
-                @endif
+            <div class="flex min-w-0 items-center gap-3">
+                <img src="{{ asset('images/logo.png') }}" alt="RS Azra" class="h-9 w-9 shrink-0 object-contain">
+                <div class="min-w-0">
+                    <p class="text-[14px] font-semibold text-ink">{{ $heading }}</p>
+                    @if ($position)
+                        <p class="truncate text-[13px] text-ink-3">{{ $position }}</p>
+                    @endif
+                </div>
             </div>
             @if ($meta)
                 <div class="shrink-0 text-[13px] font-semibold text-ink-2">{{ $meta }}</div>

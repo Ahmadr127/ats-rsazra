@@ -267,6 +267,7 @@ class OfferingMcuOnboardingTest extends TestCase
         $response = $this->actingAs($admin)->post(route('lowongan.mcu.jadwal', [$vacancy, $application]), [
             'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
             'lokasi' => 'RS Azra Lt. 2',
+            'keterangan_mcu' => 'Datang 15 menit lebih awal.',
             'surat_pengantar' => UploadedFile::fake()->create('surat-pengantar.pdf', 100, 'application/pdf'),
         ]);
 
@@ -275,6 +276,7 @@ class OfferingMcuOnboardingTest extends TestCase
         $stage = $application->stages()->where('key', 'mcu')->first();
         $this->assertNotNull($stage->jadwal);
         $this->assertEquals('RS Azra Lt. 2', $stage->lokasi);
+        $this->assertEquals('Datang 15 menit lebih awal.', $stage->keterangan_mcu);
     }
 
     public function test_cannot_schedule_mcu_twice(): void

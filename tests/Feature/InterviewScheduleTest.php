@@ -542,4 +542,86 @@ class InterviewScheduleTest extends TestCase
         Notification::assertSentTo($newInterviewer, WawancaraDijadwalkan::class);
         Notification::assertNotSentTo($oldInterviewer, WawancaraDijadwalkan::class);
     }
+
+    public function test_hr_admin_can_resend_schedule_email_for_all_interview_stages(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        $this->seedStages();
+        $this->seedEmailTemplates();
+
+        $admin = User::factory()->hrAdmin()->create();
+
+        $stagePairs = [
+            'wawancara_user',
+            'wawancara_manajer_hr',
+            'wawancara_direktur',
+        ];
+
+        foreach ($stagePairs as $index => $interviewKey) {
+            $unit = Unit::factory()->create();
+            $interviewer = $this->makeUnitHead($unit);
+
+            $vacancy = $this->createVacancyWithStages(['lamaran', $interviewKey, 'onboarding'], $unit);
+            $application = $this->makeApplicationAtStage($vacancy, $interviewKey);
+
+            $application->stages()->where('key', $interviewKey)->update([
+                'jadwal' => now()->addDays(3),
+                'lokasi' => 'Ruang Meeting',
+                'interviewer_id' => $interviewKey === 'wawancara_user' ? $interviewer->id : null,
+            ]);
+
+            $response = $this->actingAs($admin)->post(
+                route('lowongan.wawancara.jadwal.kirim-ulang', [$vacancy, $application])
+            );
+
+            $response->assertRedirect();
+            $response->assertSessionHas('success', 'Email jadwal wawancara berhasil dikirim ulang ke kandidat.');
+            $response->assertSessionHasNoErrors();
+            Mail::assertQueued(TemplatedMail::class, $index + 1);
+        }
+    }
+
+    public function test_resend_schedule_email_rejected_without_schedule_permission(): void
+    {
+        Mail::fake();
+        $this->seedStages();
+        $this->seedEmailTemplates();
+
+        $unit = Unit::factory()->create();
+        $unitHead = $this->makeUnitHead($unit);
+
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_manajer_hr', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_manajer_hr');
+        $application->stages()->where('key', 'wawancara_manajer_hr')->update([
+            'jadwal' => now()->addDays(3),
+            'lokasi' => 'Ruang Meeting',
+        ]);
+
+        $response = $this->actingAs($unitHead)->post(
+            route('lowongan.wawancara.jadwal.kirim-ulang', [$vacancy, $application])
+        );
+
+        $response->assertStatus(403);
+        Mail::assertNothingQueued();
+    }
+
+    public function test_resend_schedule_email_rejected_when_no_schedule_set(): void
+    {
+        Mail::fake();
+        $this->seedStages();
+        $this->seedEmailTemplates();
+
+        $admin = User::factory()->hrAdmin()->create();
+
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_direktur', 'onboarding']);
+        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_direktur');
+
+        $response = $this->actingAs($admin)->post(
+            route('lowongan.wawancara.jadwal.kirim-ulang', [$vacancy, $application])
+        );
+
+        $response->assertSessionHasErrors('jadwal');
+        Mail::assertNothingQueued();
+    }
 }

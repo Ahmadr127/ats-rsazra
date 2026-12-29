@@ -17,6 +17,7 @@ class StoreMcuScheduleRequest extends FormRequest
         return [
             'jadwal' => ['required', 'date', 'after:now'],
             'lokasi' => ['required', 'string', 'max:255'],
+            'keterangan_mcu' => ['nullable', 'string', 'max:1000'],
             'surat_pengantar' => ['required', 'file', 'mimes:pdf', 'max:3072'],
         ];
     }

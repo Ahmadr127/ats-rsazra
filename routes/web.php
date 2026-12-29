@@ -210,6 +210,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/lowongan/{lowongan}/wawancara/{application}/tahap/{stage}/keputusan', [InterviewController::class, 'update'])->scopeBindings()->name('lowongan.wawancara.keputusan.update');
     Route::post('/lowongan/{lowongan}/wawancara/{application}/jadwal', [InterviewScheduleController::class, 'store'])->scopeBindings()->name('lowongan.wawancara.jadwal');
     Route::put('/lowongan/{lowongan}/wawancara/{application}/jadwal', [InterviewScheduleController::class, 'update'])->scopeBindings()->name('lowongan.wawancara.jadwal.update');
+    Route::post('/lowongan/{lowongan}/wawancara/{application}/jadwal/kirim-ulang', [InterviewScheduleController::class, 'resendEmail'])->scopeBindings()->name('lowongan.wawancara.jadwal.kirim-ulang');
 
     Route::post('/lowongan/{lowongan}/surat-penawaran/{application}/kirim', [OfferingLetterController::class, 'send'])->scopeBindings()->name('lowongan.surat-penawaran.kirim');
 

@@ -107,6 +107,12 @@
             @php
                 $targetKey = \App\Support\InterviewStageMap::targetInterviewStageForSchedule($stage->key);
                 $targetStage = $application->stages->firstWhere('key', $targetKey);
+                $resendPermissionScheduling = \App\Support\InterviewStageMap::schedulePermissionForStage($stage->key);
+                $canResendScheduling = $targetStage?->jadwal
+                    && $targetStage->status->value === 'aktif'
+                    && ! $targetStage->hasInterviewResult()
+                    && (($resendPermissionScheduling && auth()->user()->hasPermission($resendPermissionScheduling))
+                        || auth()->user()->hasPermission(\App\Support\Permissions::INTERVIEW_RESCHEDULE));
             @endphp
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Status</dt><dd class="text-xs font-medium text-gray-800">{{ $decisionLabel }}</dd></div>
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Jadwal</dt><dd class="text-xs text-gray-800">{{ $fmt($targetStage?->jadwal) }}</dd></div>
@@ -115,14 +121,34 @@
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Pewawancara</dt><dd class="text-xs text-gray-800">{{ $targetStage->interviewer->name }}</dd></div>
             @endif
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Diperbarui</dt><dd class="text-xs text-gray-800">{{ $fmt($stage->updated_at) }}</dd></div>
+            @if ($canResendScheduling)
+                <form action="{{ route('lowongan.wawancara.jadwal.kirim-ulang', [$lowongan, $application]) }}" method="POST" class="py-2">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-700 border border-primary-200 bg-primary-50 hover:bg-primary-100 rounded-lg px-3 py-1.5 transition-colors cursor-pointer">Kirim Ulang Email</button>
+                </form>
+            @endif
         @endif
 
         {{-- ═══ WAWANCARA (USER / MANAJER HR / DIREKTUR) ═══ --}}
         @if (in_array($stage->key, ['wawancara_user', 'wawancara_manajer_hr', 'wawancara_direktur'], true))
-            @php $result = $stage->interviewResult; @endphp
+            @php
+                $result = $stage->interviewResult;
+                $resendPermissionInterview = \App\Support\InterviewStageMap::schedulePermissionForStage($stage->key);
+                $canResendInterview = $stage->jadwal
+                    && $stage->status->value === 'aktif'
+                    && ! $result
+                    && (($resendPermissionInterview && auth()->user()->hasPermission($resendPermissionInterview))
+                        || auth()->user()->hasPermission(\App\Support\Permissions::INTERVIEW_RESCHEDULE));
+            @endphp
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Jadwal</dt><dd class="text-xs text-gray-800">{{ $fmt($stage->jadwal) }}</dd></div>
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Lokasi</dt><dd class="text-xs text-gray-800">{{ $stage->lokasi ?: '—' }}</dd></div>
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Pewawancara</dt><dd class="text-xs text-gray-800">{{ $stage->interviewer?->name ?? '—' }}</dd></div>
+            @if ($canResendInterview)
+                <form action="{{ route('lowongan.wawancara.jadwal.kirim-ulang', [$lowongan, $application]) }}" method="POST" class="py-2">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-medium text-primary-700 border border-primary-200 bg-primary-50 hover:bg-primary-100 rounded-lg px-3 py-1.5 transition-colors cursor-pointer">Kirim Ulang Email</button>
+                </form>
+            @endif
 
             @if ($result)
                 @php
@@ -145,9 +171,9 @@
                             <div class="mb-2">
                                 <p class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{{ $group->first()->interviewTemplate?->nama ?? 'Template dihapus' }}</p>
                                 <div class="space-y-1">
-                                    @foreach ($group as $rating)
+                                    @foreach ($group as $ratingIndex => $rating)
                                         <div class="flex items-center justify-between text-[11px]">
-                                            <span class="text-gray-600">{{ $rating->nama_kriteria }}</span>
+                                            <span class="text-gray-600">{{ $ratingIndex + 1 }}. {{ $rating->nama_kriteria }}</span>
                                             <span class="font-medium text-gray-800 tabular-nums">{{ $rating->nilai }}/3</span>
                                         </div>
                                     @endforeach
@@ -164,9 +190,9 @@
                             <div class="mb-2">
                                 <p class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{{ $group->first()->interviewTemplate?->nama ?? 'Template dihapus' }}</p>
                                 <div class="space-y-1">
-                                    @foreach ($group as $answer)
+                                    @foreach ($group as $answerIndex => $answer)
                                         <div class="flex items-center justify-between gap-2 text-[11px]">
-                                            <span class="text-gray-600">{{ $answer->pertanyaan }}</span>
+                                            <span class="text-gray-600">{{ $answerIndex + 1 }}. {{ $answer->pertanyaan }}</span>
                                             <span class="font-medium {{ $answer->jawaban ? 'text-green-600' : 'text-red-500' }}">{{ $answer->jawaban ? 'Ya' : 'Tidak' }}</span>
                                         </div>
                                     @endforeach
@@ -306,6 +332,9 @@
             @php $mcu = $application->mcuResult; @endphp
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Jadwal</dt><dd class="text-xs text-gray-800">{{ $fmt($stage->jadwal) }}</dd></div>
             <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Lokasi</dt><dd class="text-xs text-gray-800">{{ $stage->lokasi ?: '—' }}</dd></div>
+            @if ($stage->keterangan_mcu)
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Keterangan</dt><dd class="text-xs text-gray-800 whitespace-pre-line">{{ $stage->keterangan_mcu }}</dd></div>
+            @endif
             @if ($stage->surat_pengantar_path)
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Surat Pengantar</dt><dd class="text-xs"><a href="{{ Storage::url($stage->surat_pengantar_path) }}" target="_blank" rel="noopener" class="text-primary hover:text-primary-dark underline underline-offset-2">Lihat surat pengantar MCU</a></dd></div>
             @endif

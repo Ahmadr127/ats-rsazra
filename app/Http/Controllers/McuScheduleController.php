@@ -36,6 +36,7 @@ class McuScheduleController extends Controller
         $mcuStage->update([
             'jadwal' => $request->validated('jadwal'),
             'lokasi' => $request->validated('lokasi'),
+            'keterangan_mcu' => $request->validated('keterangan_mcu'),
             'surat_pengantar_path' => $suratPengantarPath,
         ]);
 
@@ -50,6 +51,7 @@ class McuScheduleController extends Controller
                     'judul_lowongan' => $application->vacancy->judul_posisi,
                     'jadwal_mcu' => $mcuStage->jadwal->translatedFormat('l, d F Y H:i'),
                     'lokasi_mcu' => $mcuStage->lokasi,
+                    'keterangan_mcu' => $mcuStage->keterangan_mcu ?? '',
                     'link_status' => route('karier.lamaran.status', $application->token),
                 ],
                 [

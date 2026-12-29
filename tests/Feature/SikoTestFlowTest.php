@@ -6,6 +6,7 @@ use App\Enums\ApplicationStageStatus;
 use App\Mail\TemplatedMail;
 use App\Models\Application;
 use App\Models\ApplicationStage;
+use App\Models\EmailTemplate;
 use App\Models\SikoSubmission;
 use App\Models\Stage;
 use App\Models\Unit;
@@ -122,6 +123,32 @@ class SikoTestFlowTest extends TestCase
                 && str_contains($mail->body, route('tes-siko.show', $submission->token))
                 && str_contains($mail->body, 'Kerjakan kedua tes.');
         });
+    }
+
+    public function test_siko_email_failure_is_reported_when_template_is_missing(): void
+    {
+        Mail::fake();
+
+        EmailTemplate::where('key', 'siko_test_tersedia')->delete();
+
+        $vacancy = $this->createVacancy(['lamaran', 'siko_test', 'onboarding']);
+        $application = $this->makeApplicationAt($vacancy, 'siko_test');
+
+        $response = $this->actingAs($this->hrAdmin())->post(
+            route('lowongan.lamaran.siko-test.kirim', [$vacancy, $application]),
+            [
+                'link_1' => 'https://siko.example.test/link-1',
+                'link_2' => 'https://siko.example.test/link-2',
+            ],
+        );
+
+        $response->assertSessionHasErrors('email');
+        Mail::assertNothingQueued();
+
+        $submission = SikoSubmission::where('application_id', $application->id)->first();
+        $this->assertNotNull($submission);
+        $this->assertSame('https://siko.example.test/link-1', $submission->link_1);
+        $this->assertSame('https://siko.example.test/link-2', $submission->link_2);
     }
 
     public function test_candidate_must_upload_proofs_for_both_links(): void

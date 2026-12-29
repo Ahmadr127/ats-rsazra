@@ -16,9 +16,9 @@
                 @php $templateName = $groupRatings->first()->interviewTemplate?->nama ?? 'Template Dihapus'; @endphp
                 <div>
                     <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wide mb-1">{{ $templateName }}</p>
-                    @foreach ($groupRatings as $rating)
+                    @foreach ($groupRatings as $ratingIndex => $rating)
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-gray-600">{{ $rating->nama_kriteria }}</span>
+                            <span class="text-gray-600">{{ $ratingIndex + 1 }}. {{ $rating->nama_kriteria }}</span>
                             <span class="font-medium text-gray-800">{{ $rating->nilai }}/{{ $rating->interviewTemplate?->jumlah_skala ?? 3 }}</span>
                         </div>
                     @endforeach
@@ -33,9 +33,9 @@
                 @php $templateName = $groupAnswers->first()->interviewTemplate?->nama ?? 'Template Dihapus'; @endphp
                 <div>
                     <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wide mb-1">{{ $templateName }}</p>
-                    @foreach ($groupAnswers as $answer)
+                    @foreach ($groupAnswers as $answerIndex => $answer)
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-gray-600">{{ $answer->pertanyaan }}</span>
+                            <span class="text-gray-600">{{ $answerIndex + 1 }}. {{ $answer->pertanyaan }}</span>
                             <span class="font-medium {{ $answer->jawaban ? 'text-green-600' : 'text-red-500' }}">
                                 {{ $answer->jawaban ? 'Ya' : 'Tidak' }}
                             </span>

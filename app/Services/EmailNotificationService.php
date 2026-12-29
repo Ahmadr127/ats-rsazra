@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\TemplatedMail;
 use App\Models\EmailTemplate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class EmailNotificationService
@@ -16,18 +17,25 @@ class EmailNotificationService
      * @param  array<string, string>  $payload  Placeholder values keyed by placeholder name (e.g. ['nama_kandidat' => 'Budi'])
      * @param  array<int, array{disk?: string, path: string, name?: string|null, mime?: string|null}>  $attachments
      */
-    public function dispatch(string $key, string $toEmail, array $payload = [], array $attachments = []): void
+    public function dispatch(string $key, string $toEmail, array $payload = [], array $attachments = []): bool
     {
         $template = EmailTemplate::where('key', $key)->first();
 
         if (! $template) {
-            return;
+            Log::error('Email template not found, email skipped', [
+                'template_key' => $key,
+                'to' => $toEmail,
+            ]);
+
+            return false;
         }
 
         $subject = $this->render($template->subjek, $payload);
         $body = $this->render($template->isi, $payload);
 
         Mail::to($toEmail)->queue(new TemplatedMail($subject, $body, $key, $attachments));
+
+        return true;
     }
 
     /**
