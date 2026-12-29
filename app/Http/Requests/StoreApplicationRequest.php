@@ -41,10 +41,15 @@ class StoreApplicationRequest extends FormRequest
     {
         // Normalize the candidate's own phone number so formatted input such
         // as "+62 812-3456-7890" validates and is stored as "+6281234567890".
-        if (is_string($this->input('no_telepon'))) {
-            $this->merge([
-                'no_telepon' => self::normalizePhoneNumber($this->input('no_telepon')),
-            ]);
+        $phoneFields = ['no_telepon', 'kontak_darurat_no_telp'];
+        $normalized = [];
+        foreach ($phoneFields as $field) {
+            if (is_string($this->input($field))) {
+                $normalized[$field] = self::normalizePhoneNumber((string) $this->input($field));
+            }
+        }
+        if ($normalized !== []) {
+            $this->merge($normalized);
         }
 
         $rows = $this->input('informal_educations');
@@ -146,7 +151,7 @@ class StoreApplicationRequest extends FormRequest
             'npwp' => ['nullable', 'string', 'max:30'],
             'nama_ibu_kandung' => ['required', 'string', 'max:255'],
             'kontak_darurat_nama' => ['required', 'string', 'max:255'],
-            'kontak_darurat_no_telp' => ['required', 'string', 'max:20'],
+            'kontak_darurat_no_telp' => ['required', 'string', 'max:20', 'regex:/^(\+62|62|0)8\d{8,12}$/'],
             'kontak_darurat_hubungan' => ['required', 'string', 'max:100'],
 
             // Step 2 — Latar Belakang Keluarga
@@ -261,6 +266,7 @@ class StoreApplicationRequest extends FormRequest
     {
         return [
             'no_telepon.regex' => 'Nomor telepon/HP harus berupa nomor HP Indonesia yang valid (contoh: 081234567890).',
+            'kontak_darurat_no_telp.regex' => 'No. telepon kontak darurat harus berupa nomor HP Indonesia yang valid (contoh: 081234567890).',
         ];
     }
 

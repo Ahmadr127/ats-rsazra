@@ -452,7 +452,11 @@
                         </div>
                         <div class="field">
                             <label for="kontak_darurat_no_telp">No. Telp <span class="req">*</span></label>
-                            <input id="kontak_darurat_no_telp" name="kontak_darurat_no_telp" type="text" value="{{ old('kontak_darurat_no_telp') }}">
+                            <input id="kontak_darurat_no_telp" name="kontak_darurat_no_telp" type="tel" value="{{ old('kontak_darurat_no_telp') }}"
+                                   required maxlength="20" inputmode="tel" pattern="^(\+62|62|0)8[0-9]{8,12}$"
+                                   title="Gunakan nomor HP Indonesia yang valid, contoh: 081234567890"
+                                   class="{{ $errors->has('kontak_darurat_no_telp') ? 'error' : '' }}">
+                            @error('kontak_darurat_no_telp')<p class="field-error">{{ $message }}</p>@enderror
                         </div>
                         <div class="field">
                             <label for="kontak_darurat_hubungan">Hubungan <span class="req">*</span></label>
