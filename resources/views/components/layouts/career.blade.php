@@ -4,6 +4,8 @@
     'seoDescription' => '',
     'canonical' => null,
     'robots' => 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
+    'searchSection' => null,
+    'searchOptions' => null,
 ])
 
 @php
@@ -148,6 +150,7 @@
                   </div>
                 </header>
               </div>
+              <x-career.sticky-search :section-id="$searchSection" :options="$searchOptions" />
               <main class="ant-layout-content" id="career-main-content-container" style="flex-shrink: 0; background: rgb(248, 250, 250); position: relative; min-height: 15rem;">
                 {{ $slot }}
               </main>

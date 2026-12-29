@@ -4,22 +4,8 @@
     :seo-description="$seoDescription ?? ''"
     :canonical="$canonical ?? null"
     :robots="$robots ?? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'"
+    search-section="azra-search-section"
 >
-<div class="azra-sticky-search" id="azra-sticky-search" aria-hidden="true">
-  <form method="GET" action="{{ route('lowongan-kerja.index') }}" class="azra-sticky-search__inner">
-    <span class="azra-sticky-search__field">
-      <svg viewBox="64 64 896 896" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0 0 11.6 0l43.6-43.5a8.2 8.2 0 0 0 0-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z"/></svg>
-      <input type="text" name="q" placeholder="Cari lowongan yang Anda inginkan..." value="{{ request('q') }}" aria-label="Cari lowongan">
-    </span>
-    <select name="unit" class="azra-sticky-search__select" aria-label="Semua Perusahaan">
-      <option value=""> Semua Perusahaan </option>
-      @foreach ($units as $unit)
-      <option value="{{ $unit-> id }}">{{ $unit->nama }} </option>
-      @endforeach
-    </select>
-    <button type="submit" class="azra-sticky-search__btn">Cari Lowongan</button>
-  </form>
-</div>
 <div style="height: 100%;">
   <div class="sc-fAjcbJ jLDEcw isoLayoutContentWrapper">
     <div class="sc-caSCKo jhLkGz">
@@ -1086,31 +1072,4 @@
     </div>
   </div>
 </div>
-
-@push('scripts')
-<script>
-(function () {
-  var section = document.getElementById('azra-search-section');
-  var bar = document.getElementById('azra-sticky-search');
-  if (!section || !bar) return;
-  var visible = true;
-  var apply = function () {
-    if (visible) { bar.classList.remove('is-visible'); bar.setAttribute('aria-hidden', 'true'); }
-    else { bar.classList.add('is-visible'); bar.setAttribute('aria-hidden', 'false'); }
-  };
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      visible = entries[0].isIntersecting;
-      apply();
-    }, { threshold: 0, rootMargin: '-70px 0px 0px 0px' }).observe(section);
-  } else {
-    window.addEventListener('scroll', function () {
-      visible = section.getBoundingClientRect().bottom > 70;
-      apply();
-    }, { passive: true });
-  }
-  apply();
-})();
-</script>
-@endpush
 </x-layouts.career>

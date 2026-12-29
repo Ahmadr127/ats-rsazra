@@ -8843,14 +8843,14 @@ sentinel{}
 .azra-search-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  gap: 0;
+  flex-wrap: nowrap;
 }
 .azra-search-row .azra-search-input {
   flex: 1 1 320px;
   min-width: 0;
   background: #fff;
-  border-radius: 0.5rem;
+  border-radius: 0.5rem 0 0 0.5rem;
   height: 2.75rem;
   padding: 0 0.75rem 0 2.25rem;
   position: relative;
@@ -8884,7 +8884,8 @@ sentinel{}
   min-width: 160px;
   height: 2.75rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-left: 1px solid #e8f5f4;
+  border-radius: 0;
   background: #fff;
   color: #1c1d21;
   font-size: 0.875rem;
@@ -8896,7 +8897,7 @@ sentinel{}
   flex: 0 0 auto;
   height: 2.75rem;
   padding: 0 1.25rem;
-  border-radius: 0.5rem;
+  border-radius: 0 0.5rem 0.5rem 0;
   background: #007774;
   border: 2px solid #fff;
   color: #fff;
@@ -8928,7 +8929,7 @@ sentinel{}
 .azra-sticky-search__inner {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0;
   max-width: 1296px;
   margin: 0 auto;
 }
@@ -8938,7 +8939,7 @@ sentinel{}
   align-items: center;
   gap: 0.5rem;
   background: #fff;
-  border-radius: 0.5rem;
+  border-radius: 0.5rem 0 0 0.5rem;
   height: 2.5rem;
   padding: 0 0.75rem;
   color: #717276;
@@ -8959,7 +8960,8 @@ sentinel{}
   min-width: 150px;
   height: 2.5rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-left: 1px solid #e8f5f4;
+  border-radius: 0;
   background: #fff;
   color: #1c1d21;
   font-size: 0.875rem;
@@ -8971,28 +8973,49 @@ sentinel{}
   flex: 0 0 auto;
   height: 2.5rem;
   padding: 0 1.25rem;
-  border-radius: 0.5rem;
-  background: #fff;
-  border: 0;
-  color: #007774;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: #007774;
+  border: 1px solid #fff;
+  color: #fff;
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
 }
-.azra-sticky-search__btn:hover { background: #e8f5f4; }
+.azra-sticky-search__btn:hover { background: #00524f; }
 @media only screen and (max-width: 62em) {
   .azra-sticky-search__select { display: none; }
-  .azra-search-row .azra-search-select { flex: 1 1 100%; }
+  .azra-sticky-search__field { border-radius: 0.5rem 0 0 0.5rem; }
+  .azra-search-row .azra-search-select { flex: 1 1 100%; border-left: 0; border-radius: 0.5rem; }
 }
 
 /* === Azra: filter bar halaman Lowongan === */
-.ixYEga .azra-search-input { display: flex; align-items: center; gap: .5rem; background: #fff; border-radius: .5rem; height: 2.75rem; padding: 0 .75rem; border: 1px solid #e8f5f4; }
-.ixYEga .azra-search-input .ant-input-prefix { color: #717276; display: flex; align-items: center; }
+.ixYEga .azra-search-input { display: flex; align-items: center; gap: .5rem; background: #fff; border-radius: .5rem 0 0 .5rem; height: 2.75rem; padding: 0 .75rem 0 2.25rem; border: 1px solid transparent; position: relative; }
+.ixYEga .azra-search-input .ant-input-prefix { color: #717276; display: flex; align-items: center; position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); }
 .ixYEga .azra-search-input input.ant-input { border: 0; outline: none; background: transparent; height: 2.5rem; width: 100%; font-size: .875rem; color: #1c1d21; padding: 0 !important; }
 .ixYEga .azra-search-input input.ant-input::placeholder { color: #717276; font-style: italic; }
 .ixYEga .azra-filter-select { width: 100%; height: 2.75rem; border: 1px solid #e8f5f4; border-radius: .5rem; background: #fff; color: #1c1d21; font-size: .875rem; padding: 0 .75rem; outline: none; cursor: pointer; }
 .ixYEga .azra-filter-select:focus { border-color: #007774; }
 @media only screen and (max-width: 62em) { .ixYEga .azra-filter-select { margin-top: .5rem; } }
+
+/* === Azra: filter bar lowongan menyatu (tanpa jarak) === */
+.azra-search-row .azra-filter-select {
+  flex: 0 1 210px;
+  min-width: 150px;
+  width: auto;
+  height: 2.75rem;
+  border: 0;
+  border-left: 1px solid #e8f5f4;
+  border-radius: 0;
+  padding: 0 0.75rem;
+}
+.azra-search-row .azra-filter-select:focus { border-color: #e8f5f4; }
+.azra-search-row .azra-search-input { flex: 1 1 320px; }
+@media only screen and (max-width: 62em) {
+  .azra-search-row { flex-wrap: wrap; }
+  .azra-search-row .azra-search-input { flex: 1 1 100%; border-radius: 0.5rem; }
+  .azra-search-row .azra-filter-select { flex: 1 1 100%; border-left: 0; border-top: 1px solid #e8f5f4; border-radius: 0.5rem; margin-top: 0; }
+  .azra-search-row .azra-search-submit { flex: 1 1 100%; border-radius: 0.5rem; margin-top: 0.5rem; }
+}
 
 /* === Azra: menu utama navbar rata kiri (dekat logo) === */
 .WSoUP .isomorphicTopbar > .ant-row-flex-space-between > .menu-list-container {
