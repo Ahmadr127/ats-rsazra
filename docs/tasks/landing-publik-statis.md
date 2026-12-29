@@ -28,7 +28,7 @@ Semua halaman memakai layout bersama `resources/views/career/layouts/astra.blade
 - [x] 0. Ekstrak aset (178 gambar) ke `public/images/landing/`, dekorasi CSS ke `public/images/landing/deco/`, font Inter ke `public/fonts/inter/`
 - [x] 1. `public/css/azra-landing.css` — prune CSS referensi (hanya rule yang match, gabungan 5 halaman) + recolor ke teal + font-face Inter
 - [x] 2. Landing `/` statis: `resources/views/career/landing.blade.php`, `CareerController@landing`, route `home`
-- [x] 3. Navbar + topbar sticky, logo Azra, menu: Beranda, Lowongan, Program Kami, Agenda, Berita dan Artikel, Tentang Kami, Pusat Bantuan, Daftar/Masuk, ID/EN
+- [x] 3. Navbar + topbar sticky, logo Azra, menu: Beranda, Lowongan, Program Kami, Pusat Bantuan, Daftar/Masuk, ID/EN (Agenda, Berita dan Artikel, Tentang Kami dihapus)
 - [x] 4. Landing: **search menyatu** — input pencarian + select "Semua Perusahaan" dalam satu baris form (submit ke `/lowongan-kerja?q=`)
 - [x] 5. Landing: **sticky search bar** muncul saat scroll melewati section pencarian (`IntersectionObserver` → `.azra-sticky-search.is-visible`)
 - [x] 6. Hapus floating badge (`ksPmHp`)
@@ -39,7 +39,7 @@ Semua halaman memakai layout bersama `resources/views/career/layouts/astra.blade
 - [x] 11. Layout bersama `career/layouts/astra.blade.php` + `$active` untuk menandai menu aktif
 - [x] 12. Semua link navbar mengarah ke route lokal (bukan `career.astra.co.id`)
 - [x] 13. QA: cek visual 1440px (Playwright, tanpa console error / request gagal), `pint --dirty`, `php artisan view:clear`
-- [ ] 14. Halaman **Agenda**, **Berita & Artikel**, **Tentang Kami** statis
+- [x] 14. Menu & section **Agenda**, **Berita & Artikel**, **Tentang Kami** dihapus (dari navbar, side menu, dan landing)
 - [ ] 15. (Fase 2) Wiring data: lowongan dari DB, agenda/berita/program dari SiteSetting atau tabel konten
 
 ## Catatan teknis

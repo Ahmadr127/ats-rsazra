@@ -1,7 +1,10 @@
-@extends('career.layouts.astra')
-
-
-@section('content')
+<x-layouts.career
+    :active="$active ?? ''"
+    :seo-title="$seoTitle ?? 'Karier - RS Azra'"
+    :seo-description="$seoDescription ?? ''"
+    :canonical="$canonical ?? null"
+    :robots="$robots ?? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'"
+>
 <div style="height: 100%;">
   <div class="sc-fAjcbJ jLDEcw isoLayoutContentWrapper">
     <div class="sc-caSCKo jhLkGz">
@@ -24,7 +27,7 @@
                   <div class="ant-row-flex  loading-field-list-mode" style="margin: -5px;">
                     <div class="ant-col" style="padding: 5px;">
                       <p class="info function">
-                        <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16" draggable="false">
+                        <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16" draggable="false">
                         Keperawatan
                       </p>
                     </div>
@@ -36,7 +39,7 @@
                     </div>
                     <div class="ant-col" style="padding: 5px;">
                       <p class="info batas-lamar">
-                        <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16" draggable="false">
+                        <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16" draggable="false">
                         <span>Batas Lamar</span>
                         : 31 Desember 2026
                       </p>
@@ -105,7 +108,7 @@
                       <div class="ant-row-flex" style="margin: -5px;">
                         <div class="ant-col" style="padding: 5px;">
                           <p class="info function">
-                            <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16" draggable="false">
+                            <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16" draggable="false">
                             Keperawatan
                           </p>
                         </div>
@@ -117,7 +120,7 @@
                         </div>
                         <div class="ant-col" style="padding: 5px;">
                           <p class="info batas-lamar">
-                            <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16" draggable="false">
+                            <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16" draggable="false">
                             <span>Batas Lamar</span>
                             : 31 Desember 2026
                           </p>
@@ -282,7 +285,7 @@
                     <div class="ant-row-flex" style="margin-left: -5px; margin-right: -5px;">
                       <div class="ant-col" style="padding-left: 5px; padding-right: 5px;">
                         <p class="info">
-                          <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16">
+                          <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16">
                           Keperawatan
                         </p>
                       </div>
@@ -294,7 +297,7 @@
                       </div>
                     </div>
                     <p class=" info batas-lamar">
-                      <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16">
+                      <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16">
                       <span>Batas Lamar</span>
                       : 15 Januari 2027
                     </p>
@@ -342,7 +345,7 @@
                     <div class="ant-row-flex" style="margin-left: -5px; margin-right: -5px;">
                       <div class="ant-col" style="padding-left: 5px; padding-right: 5px;">
                         <p class="info">
-                          <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16">
+                          <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16">
                           Keperawatan
                         </p>
                       </div>
@@ -354,7 +357,7 @@
                       </div>
                     </div>
                     <p class=" info batas-lamar">
-                      <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16">
+                      <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16">
                       <span>Batas Lamar</span>
                       : 15 Januari 2027
                     </p>
@@ -402,7 +405,7 @@
                     <div class="ant-row-flex" style="margin-left: -5px; margin-right: -5px;">
                       <div class="ant-col" style="padding-left: 5px; padding-right: 5px;">
                         <p class="info">
-                          <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16">
+                          <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16">
                           Keperawatan
                         </p>
                       </div>
@@ -414,7 +417,7 @@
                       </div>
                     </div>
                     <p class=" info batas-lamar">
-                      <img src="/images/placeholder.svg" class="info-icon" role="presentation" width="16" height="16">
+                      <img src="/images/landing/035-img-icon.webp" class="info-icon" role="presentation" width="16" height="16">
                       <span>Batas Lamar</span>
                       : 15 Januari 2027
                     </p>
@@ -444,4 +447,4 @@
     </div>
   </div>
 </div>
-@endsection
+</x-layouts.career>

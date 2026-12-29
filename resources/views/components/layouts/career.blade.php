@@ -1,10 +1,13 @@
+@props([
+    'active' => '',
+    'seoTitle' => 'Karier - RS Azra',
+    'seoDescription' => '',
+    'canonical' => null,
+    'robots' => 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
+])
+
 @php
-    /** @var string $active  menu yang aktif: home|lowongan|program|bantuan */
-    $active = $active ?? '';
-    $seoTitle = $seoTitle ?? 'Karier - RS Azra';
-    $seoDescription = $seoDescription ?? '';
     $canonical = $canonical ?? route('home');
-    $robots = $robots ?? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -41,16 +44,7 @@
                         <a href="{{ route('lowongan-kerja.index') }}"@if ($active === 'lowongan') class="active-menu" aria-current="page"@endif><span>Lowongan</span></a>
                       </li>
                       <li>
-                        <a href="#"><span>Agenda</span></a>
-                      </li>
-                      <li>
                         <a href="{{ route('program.index') }}"@if ($active === 'program') class="active-menu" aria-current="page"@endif><span>Program Kami</span></a>
-                      </li>
-                      <li>
-                        <a href="#"><span>Berita dan Artikel</span></a>
-                      </li>
-                      <li>
-                        <a href="#"><span>Tentang Kami</span></a>
                       </li>
                       <li>
                         <a href="{{ route('bantuan.index') }}"@if ($active === 'bantuan') class="active-menu" aria-current="page"@endif><span>Pusat Bantuan</span></a>
@@ -115,15 +109,6 @@
                           <a href="{{ route('program.index') }}"@if ($active === 'program') class="active" aria-current="page"@endif><span>Program Kami</span></a>
                         </div>
                         <div class="sc-bwzfXH gBTttG">
-                          <a href="#"><span>Agenda</span></a>
-                        </div>
-                        <div class="sc-bwzfXH gBTttG">
-                          <a href="#"><span>Berita dan Artikel</span></a>
-                        </div>
-                        <div class="sc-bwzfXH gBTttG">
-                          <a href="#"><span>Tentang Kami</span></a>
-                        </div>
-                        <div class="sc-bwzfXH gBTttG">
                           <a href="{{ route('bantuan.index') }}"@if ($active === 'bantuan') class="active" aria-current="page"@endif><span>Pusat Bantuan</span></a>
                         </div>
                       </nav>
@@ -164,7 +149,7 @@
                 </header>
               </div>
               <main class="ant-layout-content" id="career-main-content-container" style="flex-shrink: 0; background: rgb(248, 250, 250); position: relative; min-height: 15rem;">
-                @yield('content')
+                {{ $slot }}
               </main>
               <footer class="ant-layout-footer" id="career-main-footer" style="padding: 0px;">
                 <div class="sc-gzVnrw iSMudH">

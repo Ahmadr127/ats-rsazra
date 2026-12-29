@@ -1,7 +1,10 @@
-@extends('career.layouts.astra')
-
-
-@section('content')
+<x-layouts.career
+    :active="$active ?? ''"
+    :seo-title="$seoTitle ?? 'Karier - RS Azra'"
+    :seo-description="$seoDescription ?? ''"
+    :canonical="$canonical ?? null"
+    :robots="$robots ?? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'"
+>
 <div style="height: 100%;">
   <div class="sc-fAjcbJ jLDEcw isoLayoutContentWrapper">
     <div class="sc-caSCKo jhLkGz">
@@ -249,4 +252,4 @@
     </div>
   </div>
 </div>
-@endsection
+</x-layouts.career>
