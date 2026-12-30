@@ -57,7 +57,7 @@ class QuestionImportSheet implements FromArray, ShouldAutoSize, WithEvents, With
                 $sheet = $event->sheet->getDelegate();
 
                 $sheet->setDataValidation('A2:A501', $this->listValidation('"Pilihan Ganda,Esai,Unggah Gambar"', 'Pilih salah satu tipe soal.'));
-                $sheet->setDataValidation('H2:H501', $this->listValidation('"A,B,C,D,-"', 'Isi A–D untuk Pilihan Ganda, atau "-" untuk tipe lain.'));
+                $sheet->setDataValidation('H2:H501', $this->listValidation('"A,B,C,D,E,F,-"', 'Isi huruf sesuai opsi yang tersedia (template menyediakan A–D; tambahkan kolom Opsi E, F, dst. bila soal punya lebih banyak opsi), atau "-" untuk tipe lain.'));
                 $sheet->setDataValidation('C2:C501', (new DataValidation)
                     ->setType(DataValidation::TYPE_WHOLE)
                     ->setOperator(DataValidation::OPERATOR_BETWEEN)

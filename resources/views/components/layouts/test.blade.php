@@ -88,6 +88,20 @@
                     }
                 });
 
+                // Paste is blocked everywhere on protected exam pages,
+                // including answer fields (no pasting ready-made answers in).
+                document.addEventListener('paste', function (event) {
+                    event.preventDefault();
+                });
+
+                document.addEventListener('drop', function (event) {
+                    if (event.target instanceof Element && event.target.closest('input[type="file"]')) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                });
+
                 document.addEventListener('dragstart', function (event) {
                     if (!isEditableTarget(event.target)) {
                         event.preventDefault();

@@ -30,12 +30,7 @@ class QuestionImportService
             $tipe = $this->normalizeTipe($this->text($data['tipe'] ?? null));
             $pertanyaan = $this->text($data['pertanyaan'] ?? null);
             $poin = filter_var($this->text($data['poin'] ?? null), FILTER_VALIDATE_INT);
-            $options = [
-                ['teks_opsi' => $this->text($data['opsi_a'] ?? null)],
-                ['teks_opsi' => $this->text($data['opsi_b'] ?? null)],
-                ['teks_opsi' => $this->text($data['opsi_c'] ?? null)],
-                ['teks_opsi' => $this->text($data['opsi_d'] ?? null)],
-            ];
+            $options = $this->extractOptions($data);
             $kunci = strtoupper($this->text($data['kunci_jawaban'] ?? null));
 
             if ($tipe === null) {
@@ -106,22 +101,25 @@ class QuestionImportService
             }
         }
 
-        if ($options[0]['teks_opsi'] === '' || $options[1]['teks_opsi'] === '') {
+        if (($options[0]['teks_opsi'] ?? '') === '' || ($options[1]['teks_opsi'] ?? '') === '') {
             $errors[] = "Baris {$rowNumber}: Pilihan Ganda minimal mengisi Opsi A dan Opsi B.";
 
             return null;
         }
 
+        $allowedLetters = array_map(fn (int $i) => $this->letterForIndex($i), range(0, count($options) - 1));
+        $allowedList = $this->formatLetterList($allowedLetters);
+
         if ($kunci === '' || $kunci === '-') {
-            $errors[] = "Baris {$rowNumber}: Kunci Jawaban wajib diisi A, B, C, atau D.";
+            $errors[] = "Baris {$rowNumber}: Kunci Jawaban wajib diisi {$allowedList}.";
 
             return null;
         }
 
-        $index = array_search($kunci, ['A', 'B', 'C', 'D'], true);
+        $index = array_search($kunci, $allowedLetters, true);
 
         if ($index === false) {
-            $errors[] = "Baris {$rowNumber}: Kunci Jawaban harus A, B, C, atau D.";
+            $errors[] = "Baris {$rowNumber}: Kunci Jawaban harus {$allowedList}.";
 
             return null;
         }
@@ -133,6 +131,73 @@ class QuestionImportService
         }
 
         return $index;
+    }
+
+    /**
+     * Options are dynamic: every "Opsi X" heading present in the uploaded
+     * file becomes an option (A, B, C, ...), spanning A up to the highest
+     * letter found so missing intermediate columns surface as empty options
+     * instead of being silently dropped. Files without option headings fall
+     * back to the classic A-D columns (all empty).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<int, array{teks_opsi: string}>
+     */
+    private function extractOptions(array $data): array
+    {
+        $maxIndex = -1;
+
+        foreach (array_keys($data) as $key) {
+            if (preg_match('/^opsi_([a-z]+)$/', (string) $key, $matches)) {
+                $maxIndex = max($maxIndex, $this->indexForLetter(strtoupper($matches[1])));
+            }
+        }
+
+        $count = $maxIndex >= 0 ? $maxIndex + 1 : 4;
+        $options = [];
+
+        for ($i = 0; $i < $count; $i++) {
+            $options[] = ['teks_opsi' => $this->text($data['opsi_'.strtolower($this->letterForIndex($i))] ?? null)];
+        }
+
+        return $options;
+    }
+
+    private function letterForIndex(int $index): string
+    {
+        $letter = '';
+
+        do {
+            $letter = chr(65 + ($index % 26)).$letter;
+            $index = intdiv($index, 26) - 1;
+        } while ($index >= 0);
+
+        return $letter;
+    }
+
+    private function indexForLetter(string $letter): int
+    {
+        $index = 0;
+
+        foreach (str_split($letter) as $char) {
+            $index = $index * 26 + (ord($char) - 64);
+        }
+
+        return $index - 1;
+    }
+
+    /**
+     * @param  list<string>  $letters
+     */
+    private function formatLetterList(array $letters): string
+    {
+        if (count($letters) <= 1) {
+            return $letters[0] ?? 'A';
+        }
+
+        $last = array_pop($letters);
+
+        return implode(', ', $letters).', atau '.$last;
     }
 
     private function normalizeTipe(string $tipe): ?string
