@@ -5,6 +5,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\ApplicationPipelineController;
 use App\Http\Controllers\ApplicationResumeController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\CallbackController;
 use App\Http\Controllers\CandidateExportController;
@@ -185,6 +186,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengaturan/audit-log/{auditLog}', [AuditLogController::class, 'show'])
         ->middleware('permission:'.Permissions::AUDIT_LOG_VIEW)
         ->name('audit-log.show');
+
+    Route::get('/laporan', [ReportController::class, 'index'])
+        ->middleware('permission:'.Permissions::REPORT_VIEW)
+        ->name('laporan.index');
+    Route::post('/laporan/export/excel', [ReportController::class, 'exportExcel'])
+        ->middleware('permission:'.Permissions::REPORT_VIEW)
+        ->name('laporan.export.excel');
+    Route::post('/laporan/export/pdf', [ReportController::class, 'exportPdf'])
+        ->middleware('permission:'.Permissions::REPORT_VIEW)
+        ->name('laporan.export.pdf');
 
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
 

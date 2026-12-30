@@ -227,6 +227,19 @@
             </a>
             @endpermission
 
+            @permission('menu.reports')
+            <a
+                href="{{ route('laporan.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ease-out duration-150 whitespace-nowrap
+                    {{ request()->routeIs('laporan.*') ? 'bg-secondary text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
+            >
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 16l3-3 3 3 5-7" />
+                </svg>
+                <span>Laporan</span>
+            </a>
+            @endpermission
+
             @permission('menu.audit-log')
             <a
                 href="{{ route('audit-log.index') }}"

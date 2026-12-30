@@ -35,6 +35,8 @@ final class Permissions
 
     public const MENU_AUDIT_LOG = 'menu.audit-log';
 
+    public const MENU_REPORTS = 'menu.reports';
+
     // Dashboard scope
     public const DASHBOARD_VIEW_ORG = 'dashboard.view-org';
 
@@ -204,6 +206,9 @@ final class Permissions
     // Audit log
     public const AUDIT_LOG_VIEW = 'audit-log.view';
 
+    // Reports
+    public const REPORT_VIEW = 'report.view';
+
     /**
      * Full catalog: key => [label, group, default roles].
      * Defaults preserve the pre-RBAC behavior (see TASK-RBAC-MANUAL.md).
@@ -233,6 +238,7 @@ final class Permissions
             self::MENU_ROLES => ['label' => 'Sidemenu: Peran', 'group' => 'Menu', 'roles' => [$H]],
             self::MENU_TAMPILAN => ['label' => 'Sidemenu: Tampilan Karier', 'group' => 'Menu', 'roles' => [$H]],
             self::MENU_AUDIT_LOG => ['label' => 'Sidemenu: Log Audit', 'group' => 'Menu', 'roles' => [$H]],
+            self::MENU_REPORTS => ['label' => 'Sidemenu: Laporan', 'group' => 'Menu', 'roles' => [$H, $M, $D]],
 
             self::DASHBOARD_VIEW_ORG => ['label' => 'Dasbor seluruh organisasi', 'group' => 'Dasbor', 'roles' => [$H, $M, $D]],
             self::DASHBOARD_VIEW_UNIT => ['label' => 'Dasbor unit sendiri', 'group' => 'Dasbor', 'roles' => [$H, $U, $E]],
@@ -331,6 +337,8 @@ final class Permissions
             self::NOTIFICATION_ONBOARDING => ['label' => 'Terima notif kandidat masuk tahap onboarding', 'group' => 'Notifikasi', 'roles' => [$U]],
 
             self::AUDIT_LOG_VIEW => ['label' => 'Lihat log audit', 'group' => 'Log Audit', 'roles' => [$H]],
+
+            self::REPORT_VIEW => ['label' => 'Lihat laporan rekrutmen', 'group' => 'Laporan', 'roles' => [$H, $M, $D]],
         ];
     }
 
