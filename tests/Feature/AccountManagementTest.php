@@ -143,6 +143,24 @@ class AccountManagementTest extends TestCase
         $this->assertNotNull($employee->user_id);
     }
 
+    public function test_hr_admin_can_create_account_with_short_password(): void
+    {
+        $admin = User::factory()->hrAdmin()->create();
+        $employee = Employee::factory()->create(['nama_karyawan' => 'Sari Dewi']);
+
+        $response = $this->actingAs($admin)->post(route('akun.store'), [
+            'employee_id' => $employee->id,
+            'username' => 'saridewi',
+            'password' => '12345',
+            'password_confirmation' => '12345',
+            'role_id' => Role::where('key', Role::Employee)->value('id'),
+        ]);
+
+        $response->assertRedirect(route('akun.index'));
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['username' => 'saridewi']);
+    }
+
     public function test_account_email_is_optional_unique_and_updatable(): void
     {
         $admin = User::factory()->hrAdmin()->create();
