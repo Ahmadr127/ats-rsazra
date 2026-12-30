@@ -123,7 +123,7 @@ class EmailTemplateSeeder extends Seeder
         foreach ($templates as $template) {
             $key = $template['key'];
             unset($template['key']);
-            EmailTemplate::unguarded(fn () => EmailTemplate::firstOrCreate(['key' => $key], ['key' => $key, ...$template]));
+            EmailTemplate::unguarded(fn () => EmailTemplate::updateOrCreate(['key' => $key], $template));
         }
     }
 }
