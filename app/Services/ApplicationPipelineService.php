@@ -61,11 +61,32 @@ class ApplicationPipelineService
             ->where('status', ApplicationStageStatus::Aktif)
             ->first();
 
-        $this->notifyRecruitmentProgress(
-            $application,
-            $completedStageName ?? 'Tahap sebelumnya',
-            $nextStage ? 'Lanjut ke tahap '.$nextStage->nama : 'Selesai (tahap terakhir)',
-        );
+        // Specialized entry notifications only: progressing into the user
+        // screening stage prompts the unit's screening PIC to input their
+        // decision, and progressing into onboarding notifies the unit.
+        // Every other transition stays silent (no blanket progress mail).
+        $entryNotification = match ($nextStage?->key) {
+            'skrining_cv_user' => [
+                Permissions::NOTIFICATION_SCREENING_USER,
+                'Lanjut ke tahap '.$nextStage->nama.' — silakan input keputusan skrining',
+            ],
+            'onboarding' => [
+                Permissions::NOTIFICATION_ONBOARDING,
+                'Lanjut ke tahap '.$nextStage->nama,
+            ],
+            default => null,
+        };
+
+        if ($entryNotification) {
+            [$permission, $status] = $entryNotification;
+
+            $this->notifyRecruitmentProgress(
+                $application,
+                $permission,
+                $completedStageName ?? 'Tahap sebelumnya',
+                $status,
+            );
+        }
 
         if ($nextStage?->key === 'tes_kompetensi') {
             $vacancyTest = $application->vacancy->vacancyTest;
@@ -227,9 +248,7 @@ class ApplicationPipelineService
     {
         $application->load(['candidate', 'vacancy']);
 
-        $stageName = null;
-
-        DB::transaction(function () use ($application, &$stageName): void {
+        DB::transaction(function () use ($application): void {
             $stages = $application->stages()->lockForUpdate()->orderBy('position')->get();
 
             $currentStage = $stages->first(
@@ -241,11 +260,7 @@ class ApplicationPipelineService
             }
 
             $currentStage->update(['status' => ApplicationStageStatus::Reserved]);
-
-            $stageName = $currentStage->nama;
         });
-
-        $this->notifyRecruitmentProgress($application, $stageName ?? 'Tahap aktif', 'Ditangguhkan');
     }
 
     /**
@@ -275,12 +290,6 @@ class ApplicationPipelineService
                     : ApplicationStageStatus::Reserved,
             ]);
         });
-
-        $this->notifyRecruitmentProgress(
-            $application,
-            $stage->nama,
-            $keputusan === 'gagal' ? 'Ditolak (perubahan keputusan)' : 'Ditangguhkan (perubahan keputusan)',
-        );
 
         $emailKey = match ($keputusan) {
             'gagal' => 'kandidat_ditolak',
@@ -312,9 +321,7 @@ class ApplicationPipelineService
     {
         $application->load(['candidate', 'vacancy']);
 
-        $stageName = null;
-
-        DB::transaction(function () use ($application, &$stageName): void {
+        DB::transaction(function () use ($application): void {
             $stages = $application->stages()->lockForUpdate()->orderBy('position')->get();
 
             $currentStage = $stages->first(
@@ -326,8 +333,6 @@ class ApplicationPipelineService
             }
 
             $currentStage->update(['status' => ApplicationStageStatus::Gagal]);
-
-            $stageName = $currentStage->nama;
         });
 
         try {
@@ -338,23 +343,22 @@ class ApplicationPipelineService
         } catch (\Throwable $e) {
             report($e);
         }
-
-        $this->notifyRecruitmentProgress($application, $stageName ?? 'Tahap aktif', 'Ditolak');
     }
 
     /**
-     * Notify active users holding the recruitment-progress permission in the
-     * application's unit (default: unit heads) about a pipeline update.
+     * Notify active users holding the given specialized notification
+     * permission in the application's unit about a pipeline entry.
      * Recipients without an email address on their account are skipped.
      * Failures never interrupt the pipeline transition itself.
      */
-    private function notifyRecruitmentProgress(Application $application, string $stageName, string $status): void
+    private function notifyRecruitmentProgress(Application $application, string $permission, string $stageName, string $status): void
     {
         try {
             $application->loadMissing(['candidate', 'vacancy.unit']);
 
             $recipients = User::query()
-                ->withPermission(Permissions::NOTIFICATION_RECRUITMENT_PROGRESS)
+                ->withPermission($permission)
+                ->where('is_active', true)
                 ->whereNotNull('email')
                 ->whereHas('employee', fn ($query) => $query->where('unit_id', $application->vacancy->unit_id))
                 ->get();

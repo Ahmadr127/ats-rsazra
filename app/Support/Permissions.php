@@ -191,7 +191,15 @@ final class Permissions
     // Notifications
     public const NOTIFICATION_RESERVED_REMINDER = 'notification.reserved-reminder';
 
-    public const NOTIFICATION_RECRUITMENT_PROGRESS = 'notification.recruitment-progress';
+    public const NOTIFICATION_SCREENING_USER = 'notification.screening-user';
+
+    public const NOTIFICATION_INTERVIEW_SCHEDULE_USER = 'notification.interview-schedule-user';
+
+    public const NOTIFICATION_INTERVIEW_SCHEDULE_MANAGERHR = 'notification.interview-schedule-managerhr';
+
+    public const NOTIFICATION_INTERVIEW_SCHEDULE_DIRECTOR = 'notification.interview-schedule-director';
+
+    public const NOTIFICATION_ONBOARDING = 'notification.onboarding';
 
     // Audit log
     public const AUDIT_LOG_VIEW = 'audit-log.view';
@@ -313,7 +321,14 @@ final class Permissions
             self::ROLE_DELETE => ['label' => 'Hapus peran', 'group' => 'Peran', 'roles' => [$H]],
 
             self::NOTIFICATION_RESERVED_REMINDER => ['label' => 'Terima pengingat kandidat ditangguhkan', 'group' => 'Notifikasi', 'roles' => [$H]],
-            self::NOTIFICATION_RECRUITMENT_PROGRESS => ['label' => 'Terima laporan progress rekrutmen via email', 'group' => 'Notifikasi', 'roles' => [$U]],
+            self::NOTIFICATION_SCREENING_USER => ['label' => 'Terima notif kandidat masuk skrining CV user (arahan input)', 'group' => 'Notifikasi', 'roles' => [$U]],
+            self::NOTIFICATION_INTERVIEW_SCHEDULE_USER => ['label' => 'Terima notif jadwal & hari-H wawancara user', 'group' => 'Notifikasi', 'roles' => [$U]],
+            // Deliberately not limited to the HR manager role: directors also
+            // receive manager-HR interview schedule notifications by default,
+            // and the RBAC matrix may grant this to any role.
+            self::NOTIFICATION_INTERVIEW_SCHEDULE_MANAGERHR => ['label' => 'Terima notif jadwal & hari-H wawancara manajer HR', 'group' => 'Notifikasi', 'roles' => [$M, $D]],
+            self::NOTIFICATION_INTERVIEW_SCHEDULE_DIRECTOR => ['label' => 'Terima notif jadwal & hari-H wawancara direktur', 'group' => 'Notifikasi', 'roles' => [$D]],
+            self::NOTIFICATION_ONBOARDING => ['label' => 'Terima notif kandidat masuk tahap onboarding', 'group' => 'Notifikasi', 'roles' => [$U]],
 
             self::AUDIT_LOG_VIEW => ['label' => 'Lihat log audit', 'group' => 'Log Audit', 'roles' => [$H]],
         ];

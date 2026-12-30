@@ -92,7 +92,9 @@ class InterviewController extends Controller
             'reserved' => 'ditangguhkan',
         };
 
-        return back()->with('success', "Kandidat berhasil {$label}.");
+        return redirect()
+            ->route('lowongan.pipeline', $lowongan)
+            ->with('success', "Kandidat berhasil {$label}.");
     }
 
     public function update(StoreInterviewResultRequest $request, Vacancy $lowongan, Application $application, ApplicationStage $stage): RedirectResponse
@@ -162,7 +164,7 @@ class InterviewController extends Controller
         ]));
 
         return redirect()
-            ->route('lowongan.pipeline.show', [$lowongan, $application])
+            ->route('lowongan.pipeline', $lowongan)
             ->with('success', 'Penilaian wawancara berhasil diperbarui.');
     }
 

@@ -59,6 +59,18 @@ class EmailTemplateSeeder extends Seeder
                 'isi' => "Yth. {nama_kandidat},\n\nAnda diundang untuk mengikuti wawancara untuk posisi {judul_lowongan} di RS Azra.\n\nDetail wawancara:\nTanggal & Waktu: {tanggal_interview}\nLokasi: {lokasi_interview}\n\nMohon hadir tepat waktu. Jika ada kendala, segera hubungi tim HR kami.\n\nSalam,\nTim HR RS Azra",
             ],
             [
+                'key' => 'wawancara_dijadwalkan_pic',
+                'deskripsi' => 'Dikirim ke PIC wawancara (pemegang permission notif jadwal wawancara) saat jadwal wawancara diinput atau diubah',
+                'subjek' => 'Jadwal Wawancara — {judul_lowongan}',
+                'isi' => "Yth. {nama_penerima},\n\nJadwal wawancara kandidat berikut telah diinput:\n\nKandidat: {nama_kandidat}\nLowongan: {judul_lowongan}\nTanggal & Waktu: {tanggal_interview}\nLokasi: {lokasi_interview}\n\nLihat detail pipeline kandidat:\n{link_pipeline}\n\nSalam,\nTim HR RS Azra",
+            ],
+            [
+                'key' => 'pengingat_hari_h_wawancara',
+                'deskripsi' => 'Dikirim ke PIC wawancara pada hari-H pelaksanaan wawancara',
+                'subjek' => 'Pengingat Hari-H Wawancara — {judul_lowongan}',
+                'isi' => "Yth. {nama_penerima},\n\nPengingat bahwa wawancara kandidat berikut dilaksanakan hari ini:\n\nKandidat: {nama_kandidat}\nLowongan: {judul_lowongan}\nTanggal & Waktu: {tanggal_interview}\nLokasi: {lokasi_interview}\n\nLihat detail pipeline kandidat:\n{link_pipeline}\n\nSalam,\nTim HR RS Azra",
+            ],
+            [
                 'key' => 'kandidat_ditolak',
                 'deskripsi' => 'Dikirim ke kandidat yang tidak lolos (termasuk auto-reject reserved)',
                 'subjek' => 'Hasil Seleksi Lamaran — {judul_lowongan}',
@@ -84,7 +96,7 @@ class EmailTemplateSeeder extends Seeder
             ],
             [
                 'key' => 'progress_rekrutmen',
-                'deskripsi' => 'Dikirim ke Kepala Unit (pemegang permission notification.recruitment-progress) saat ada pembaruan tahap kandidat di unitnya',
+                'deskripsi' => 'Dikirim ke pemegang permission notifikasi khusus (notification.screening-user / notification.onboarding) di unit kandidat saat kandidat masuk tahap skrining CV user atau onboarding',
                 'subjek' => 'Progress Rekrutmen — {judul_lowongan}',
                 'isi' => "Yth. {nama_penerima},\n\nBerikut pembaruan progress rekrutmen di unit {nama_unit}:\n\nKandidat: {nama_kandidat}\nLowongan: {judul_lowongan}\nTahap: {tahap}\nStatus: {status_progress}\n\nLihat detail pipeline kandidat:\n{link_pipeline}\n\nSalam,\nTim HR RS Azra",
             ],

@@ -86,14 +86,10 @@ class InterviewScheduleController extends Controller
         ]));
 
         $this->notifyCandidateScheduled($application, $targetStage);
+        $this->notifyInterviewPic($application, $targetStage);
 
-        if ($targetStage->key === InterviewStageMap::USER && $interviewer) {
-            Notification::send([$interviewer], new WawancaraDijadwalkan($application, $targetStage));
-        } elseif ($decidePermission = InterviewStageMap::decidePermissionForStage($targetStage->key)) {
-            Notification::send(User::withPermission($decidePermission), new WawancaraDijadwalkan($application, $targetStage));
-        }
-
-        return back()
+        return redirect()
+            ->route('lowongan.pipeline', $lowongan)
             ->with('success', 'Wawancara berhasil dijadwalkan dan notifikasi terkirim.');
     }
 
@@ -155,14 +151,11 @@ class InterviewScheduleController extends Controller
         }
 
         if ($interviewerChanged || $scheduleChanged) {
-            $notifyInterviewer = User::find($newInterviewerId);
-
-            if ($notifyInterviewer) {
-                Notification::send([$notifyInterviewer], new WawancaraDijadwalkan($application, $stage));
-            }
+            $this->notifyInterviewPic($application, $stage);
         }
 
-        return back()
+        return redirect()
+            ->route('lowongan.pipeline', $lowongan)
             ->with('success', 'Jadwal wawancara berhasil diperbarui.');
     }
 
@@ -209,6 +202,39 @@ class InterviewScheduleController extends Controller
         ]));
 
         return back()->with('success', 'Email jadwal wawancara berhasil dikirim ulang ke kandidat.');
+    }
+
+    /**
+     * Notify the stage's PIC(s) about a schedule input/change: database
+     * notification plus an email through the editable DB template
+     * (wawancara_dijadwalkan_pic), like every other email in this system.
+     */
+    private function notifyInterviewPic(Application $application, ApplicationStage $stage): void
+    {
+        $recipients = InterviewStageMap::scheduleNotificationRecipients($stage);
+
+        if ($recipients->isEmpty()) {
+            return;
+        }
+
+        Notification::send($recipients, new WawancaraDijadwalkan($application, $stage));
+
+        $application->loadMissing(['candidate', 'vacancy']);
+
+        foreach ($recipients as $recipient) {
+            if (! $recipient->email) {
+                continue;
+            }
+
+            $this->emailNotificationService->dispatch('wawancara_dijadwalkan_pic', $recipient->email, [
+                'nama_penerima' => $recipient->name,
+                'nama_kandidat' => $application->candidate->nama_lengkap,
+                'judul_lowongan' => $application->vacancy->judul_posisi,
+                'tanggal_interview' => $stage->jadwal?->translatedFormat('l, d F Y H:i') ?? '-',
+                'lokasi_interview' => $stage->lokasi ?? '-',
+                'link_pipeline' => route('lowongan.pipeline.show', [$application->vacancy, $application]),
+            ]);
+        }
     }
 
     private function notifyCandidateScheduled(Application $application, ApplicationStage $stage): bool
