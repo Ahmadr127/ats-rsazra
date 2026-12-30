@@ -17,7 +17,7 @@ class OnboardingResult extends Model
     protected function casts(): array
     {
         return [
-            'tanggal_bergabung' => 'date',
+            'tanggal_bergabung' => 'datetime',
             'sent_at' => 'datetime',
         ];
     }

@@ -13,6 +13,7 @@ use App\Services\ApplicationPipelineService;
 use App\Services\EmailNotificationService;
 use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ApplicationPipelineController extends Controller
@@ -82,12 +83,32 @@ class ApplicationPipelineController extends Controller
             return back()->withErrors(['link_1' => 'Kandidat sudah mengunggah bukti tes. Link tidak dapat diubah lagi.']);
         }
 
+        $panduanPath = $submission->panduan_path;
+        if ($request->hasFile('panduan')) {
+            $newPanduanPath = $request->file('panduan')->store("siko-panduan/{$application->id}", 'public');
+            if ($panduanPath) {
+                Storage::disk('public')->delete($panduanPath);
+            }
+            $panduanPath = $newPanduanPath;
+        }
+
         $submission->update([
             'link_1' => $request->validated('link_1'),
             'link_2' => $request->validated('link_2'),
             'catatan' => $request->validated('catatan'),
+            'panduan_path' => $panduanPath,
             'sent_at' => now(),
         ]);
+
+        $attachments = [];
+        if ($submission->panduan_path) {
+            $attachments[] = [
+                'disk' => 'public',
+                'path' => $submission->panduan_path,
+                'name' => 'panduan-bukti-siko.'.pathinfo($submission->panduan_path, PATHINFO_EXTENSION),
+                'mime' => Storage::disk('public')->mimeType($submission->panduan_path) ?: 'image/png',
+            ];
+        }
 
         try {
             $sent = $this->emailNotificationService->dispatch(
@@ -101,6 +122,7 @@ class ApplicationPipelineController extends Controller
                     'link_upload' => route('tes-siko.show', $submission->token),
                     'catatan' => $submission->catatan ?? '',
                 ],
+                $attachments,
             );
 
             if (! $sent) {

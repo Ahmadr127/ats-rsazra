@@ -33,7 +33,7 @@ class OnboardingController extends Controller
             return back()->withErrors(['onboarding' => 'Tahap onboarding sudah selesai.']);
         }
 
-        $tanggalBergabungFormatted = Carbon::parse($request->input('tanggal_bergabung'))->translatedFormat('d F Y');
+        $tanggalBergabungFormatted = Carbon::parse($request->input('tanggal_bergabung'))->translatedFormat('d F Y, H:i');
 
         $onboarding = $application->onboardingResult()->updateOrCreate(
             ['application_id' => $application->id],

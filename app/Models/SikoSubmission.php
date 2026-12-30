@@ -18,6 +18,7 @@ class SikoSubmission extends Model
         'link_1',
         'link_2',
         'catatan',
+        'panduan_path',
         'sent_at',
         'proof_paths_1',
         'proof_paths_2',
@@ -47,5 +48,14 @@ class SikoSubmission extends Model
     public function hasProof(): bool
     {
         return ! empty($this->proof_paths_1) && ! empty($this->proof_paths_2);
+    }
+
+    public function panduanUrl(): ?string
+    {
+        if (! $this->panduan_path) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->panduan_path);
     }
 }

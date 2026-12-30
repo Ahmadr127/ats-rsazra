@@ -121,6 +121,15 @@
                 <h2 class="text-[14px] font-semibold text-ink">Tes &amp; Unggah Bukti</h2>
                 <p class="ui-help mt-1">Buka tes pada tiap bagian, kerjakan, lalu unggah buktinya di bagian yang sama. Masing-masing 1–5 gambar (JPG, JPEG, PNG, atau WEBP), maksimal 5 MB per gambar.</p>
 
+                @if ($submission->panduanUrl())
+                    <div class="mt-4 rounded-xl border border-line-2 bg-paper/70 p-4">
+                        <p class="text-[13px] font-semibold text-ink-2">Contoh gambar bukti yang benar</p>
+                        <a href="{{ $submission->panduanUrl() }}" target="_blank" rel="noopener noreferrer" class="mt-3 block overflow-hidden rounded-lg border border-line-2">
+                            <img src="{{ $submission->panduanUrl() }}" alt="Contoh gambar panduan bukti psikotes yang benar" class="w-full">
+                        </a>
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('tes-siko.submit', $submission->token) }}" enctype="multipart/form-data" class="mt-5 space-y-4">
                     @csrf
 
