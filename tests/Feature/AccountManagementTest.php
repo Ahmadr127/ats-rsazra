@@ -336,6 +336,25 @@ class AccountManagementTest extends TestCase
         $this->assertTrue($account->must_change_password);
     }
 
+    public function test_password_reset_accepts_short_password(): void
+    {
+        $admin = User::factory()->hrAdmin()->create();
+        $account = User::factory()->create(['must_change_password' => false, 'username' => 'testshortpwd']);
+
+        $response = $this->actingAs($admin)->patch(route('akun.update', $account), [
+            'username' => 'testshortpwd',
+            'role_id' => $account->role_id,
+            'password' => '54321',
+            'password_confirmation' => '54321',
+        ]);
+
+        $response->assertRedirect(route('akun.index'));
+        $response->assertSessionHasNoErrors();
+
+        $account->refresh();
+        $this->assertTrue($account->must_change_password);
+    }
+
     public function test_update_without_password_does_not_change_password(): void
     {
         $admin = User::factory()->hrAdmin()->create();
