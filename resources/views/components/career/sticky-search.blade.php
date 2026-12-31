@@ -33,7 +33,13 @@
     <select name="{{ $selectName }}" class="flex-[0_1_220px] min-w-[150px] h-[2.5rem] border-0 border-l border-[#e8f5f4] rounded-none bg-white text-[#1c1d21] text-[0.875rem] px-[0.75rem] outline-none cursor-pointer max-[62em]:hidden" aria-label="{{ $selectLabel }}">
       <option value=""> {{ $selectLabel }} </option>
       @foreach ($options as $value => $label)
-      <option value="{{ $value }}" @selected((string) request($selectName) === (string) $value)>{{ $label }}</option>
+      @php
+        $selectedValue = request($selectName);
+        $isSelected = is_array($selectedValue)
+            ? in_array((string) $value, array_map('strval', $selectedValue), true)
+            : (string) $selectedValue === (string) $value;
+      @endphp
+      <option value="{{ $value }}" @selected($isSelected)>{{ is_array($label) ? implode(', ', $label) : $label }}</option>
       @endforeach
     </select>
     @endif

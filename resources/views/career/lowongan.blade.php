@@ -38,17 +38,17 @@
                   <input class="relative inline-block h-[2.5rem] w-full rounded-none border-0 bg-transparent p-0! text-[0.875rem] leading-[1.5] text-azra-ink outline-none placeholder:italic placeholder:text-azra-muted" placeholder="Cari lowongan yang Anda inginkan..." type="text" name="q" value="{{ $q }}" autocomplete="off">
                 </span>
 
-                <select name="unit[]" class="h-[2.75rem] w-auto min-w-[180px] flex-[0_1_220px] cursor-pointer rounded-none border-t-0 border-r-0 border-b-0 border-l border-azra-line bg-white px-3 py-0 text-[0.875rem] text-azra-ink outline-none max-lg:mt-2 max-lg:flex-[1_1_100%] max-lg:rounded-[0.5rem] max-lg:border-t max-lg:border-l-0" aria-label="Semua Unit">
+                <select name="unit" class="h-[2.75rem] w-auto min-w-[180px] flex-[0_1_220px] cursor-pointer rounded-none border-t-0 border-r-0 border-b-0 border-l border-azra-line bg-white px-3 py-0 text-[0.875rem] text-azra-ink outline-none max-lg:mt-2 max-lg:flex-[1_1_100%] max-lg:rounded-[0.5rem] max-lg:border-t max-lg:border-l-0" aria-label="Semua Unit">
                   <option value="">Semua Unit</option>
                   @foreach(($units ?? collect()) as $unit)
-                    <option value="{{ $unit->id }}" @selected(in_array($unit->id, $unitFilter))>{{ $unit->nama }}</option>
+                    <option value="{{ $unit->id }}" @selected(in_array((int) $unit->id, array_map('intval', (array) $unitFilter)))>{{ $unit->nama }}</option>
                   @endforeach
                 </select>
 
-                <select name="type[]" class="h-[2.75rem] w-auto min-w-[180px] flex-[0_1_220px] cursor-pointer rounded-none border-t-0 border-r-0 border-b-0 border-l border-azra-line bg-white px-3 py-0 text-[0.875rem] text-azra-ink outline-none max-lg:mt-2 max-lg:flex-[1_1_100%] max-lg:rounded-[0.5rem] max-lg:border-t max-lg:border-l-0" aria-label="Semua Jenis">
+                <select name="type" class="h-[2.75rem] w-auto min-w-[180px] flex-[0_1_220px] cursor-pointer rounded-none border-t-0 border-r-0 border-b-0 border-l border-azra-line bg-white px-3 py-0 text-[0.875rem] text-azra-ink outline-none max-lg:mt-2 max-lg:flex-[1_1_100%] max-lg:rounded-[0.5rem] max-lg:border-t max-lg:border-l-0" aria-label="Semua Jenis">
                   <option value="">Semua Jenis Pekerjaan</option>
                   @foreach(($employmentTypes ?? []) as $type)
-                    <option value="{{ $type->value }}" @selected(in_array($type->value, $typeFilter))>{{ $type->label() }}</option>
+                    <option value="{{ $type->value }}" @selected(in_array($type->value, (array) $typeFilter))>{{ $type->label() }}</option>
                   @endforeach
                 </select>
 
