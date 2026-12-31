@@ -127,14 +127,8 @@
                             <a href="{{ route('login') }}" class="text-[0.875rem] max-[100em]:text-[0.9vw] max-[1024px]:text-[2vw] max-[480px]:text-[3vw] max-[768px]:text-[1.5vw] py-[25px] px-0 mr-[20px] text-[#707070] hover:text-[#007774] hover:pb-[7px] hover:border-b-2 hover:border-[#007774]"><span>Masuk</span></a>
                           </div>
                         </div>
-                        <div class="relative min-h-px shrink-0" style="display: flex; align-items: center;">
-                          <button type="button" class="border-[0.063rem] border-solid border-[#007774] px-[0.5rem] py-[0.25rem] cursor-pointer rounded-none text-white bg-[#007774]">ID</button>
-                          <button type="button" class="bg-transparent border-[0.063rem] border-solid border-[#007774] px-[0.5rem] py-[0.25rem] cursor-pointer rounded-none">EN</button>
-                        </div>
                       </div>
                       <div class="hidden max-[64em]:inline-flex max-[64em]:items-center">
-                        <button type="button" class="border-[0.063rem] border-solid border-[#007774] px-[0.5rem] py-[0.25rem] cursor-pointer rounded-none text-white bg-[#007774]">ID</button>
-                        <button type="button" class="bg-transparent border-[0.063rem] border-solid border-[#007774] px-[0.5rem] py-[0.25rem] cursor-pointer rounded-none">EN</button>
                         <div>
                           <button class="relative flex flex-col justify-around h-[1.5rem] w-[2.25rem] bg-transparent border-0 cursor-pointer p-0 ml-[1.25rem] focus:outline-none rounded-none">
                             <div class="w-[1.5rem] h-[0.125rem] bg-[#717276]">
