@@ -33,6 +33,12 @@ final class Permissions
 
     public const MENU_TAMPILAN = 'menu.tampilan';
 
+    public const MENU_HIGHLIGHTS = 'menu.highlights';
+
+    public const MENU_PROGRAMS = 'menu.programs';
+
+    public const MENU_FAQS = 'menu.faqs';
+
     public const MENU_AUDIT_LOG = 'menu.audit-log';
 
     public const MENU_REPORTS = 'menu.reports';
@@ -203,6 +209,42 @@ final class Permissions
 
     public const NOTIFICATION_ONBOARDING = 'notification.onboarding';
 
+    // Landing highlights
+    public const HIGHLIGHT_VIEW = 'highlight.view';
+
+    public const HIGHLIGHT_CREATE = 'highlight.create';
+
+    public const HIGHLIGHT_UPDATE = 'highlight.update';
+
+    public const HIGHLIGHT_DELETE = 'highlight.delete';
+
+    // Programs / activities / events
+    public const PROGRAM_VIEW = 'program.view';
+
+    public const PROGRAM_CREATE = 'program.create';
+
+    public const PROGRAM_UPDATE = 'program.update';
+
+    public const PROGRAM_DELETE = 'program.delete';
+
+    // FAQ categories
+    public const FAQ_CATEGORY_VIEW = 'faq-category.view';
+
+    public const FAQ_CATEGORY_CREATE = 'faq-category.create';
+
+    public const FAQ_CATEGORY_UPDATE = 'faq-category.update';
+
+    public const FAQ_CATEGORY_DELETE = 'faq-category.delete';
+
+    // FAQs
+    public const FAQ_VIEW = 'faq.view';
+
+    public const FAQ_CREATE = 'faq.create';
+
+    public const FAQ_UPDATE = 'faq.update';
+
+    public const FAQ_DELETE = 'faq.delete';
+
     // Audit log
     public const AUDIT_LOG_VIEW = 'audit-log.view';
 
@@ -237,6 +279,9 @@ final class Permissions
             self::MENU_RBAC => ['label' => 'Sidemenu: Hak Akses', 'group' => 'Menu', 'roles' => [$H]],
             self::MENU_ROLES => ['label' => 'Sidemenu: Peran', 'group' => 'Menu', 'roles' => [$H]],
             self::MENU_TAMPILAN => ['label' => 'Sidemenu: Tampilan Karier', 'group' => 'Menu', 'roles' => [$H]],
+            self::MENU_HIGHLIGHTS => ['label' => 'Sidemenu: Mengapa Azra', 'group' => 'Menu', 'roles' => [$H]],
+            self::MENU_PROGRAMS => ['label' => 'Sidemenu: Program & Aktivitas', 'group' => 'Menu', 'roles' => [$H]],
+            self::MENU_FAQS => ['label' => 'Sidemenu: FAQ Pusat Bantuan', 'group' => 'Menu', 'roles' => [$H]],
             self::MENU_AUDIT_LOG => ['label' => 'Sidemenu: Log Audit', 'group' => 'Menu', 'roles' => [$H]],
             self::MENU_REPORTS => ['label' => 'Sidemenu: Laporan', 'group' => 'Menu', 'roles' => [$H, $M, $D]],
 
@@ -320,6 +365,26 @@ final class Permissions
             self::TEST_SEND_LINK => ['label' => 'Kirim link tes eksternal (Psikotes / DISC / MBTI)', 'group' => 'Tes', 'roles' => [$H]],
 
             self::RBAC_MANAGE => ['label' => 'Kelola hak akses (matriks permission)', 'group' => 'Hak Akses', 'roles' => [$H]],
+
+            self::HIGHLIGHT_VIEW => ['label' => 'Lihat highlight landing', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::HIGHLIGHT_CREATE => ['label' => 'Tambah highlight landing', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::HIGHLIGHT_UPDATE => ['label' => 'Ubah highlight landing', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::HIGHLIGHT_DELETE => ['label' => 'Hapus highlight landing', 'group' => 'Konten Publik', 'roles' => [$H]],
+
+            self::PROGRAM_VIEW => ['label' => 'Lihat program/aktivitas/event', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::PROGRAM_CREATE => ['label' => 'Tambah program/aktivitas/event', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::PROGRAM_UPDATE => ['label' => 'Ubah program/aktivitas/event', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::PROGRAM_DELETE => ['label' => 'Hapus program/aktivitas/event', 'group' => 'Konten Publik', 'roles' => [$H]],
+
+            self::FAQ_CATEGORY_VIEW => ['label' => 'Lihat kategori FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::FAQ_CATEGORY_CREATE => ['label' => 'Tambah kategori FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::FAQ_CATEGORY_UPDATE => ['label' => 'Ubah kategori FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::FAQ_CATEGORY_DELETE => ['label' => 'Hapus kategori FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
+
+            self::FAQ_VIEW => ['label' => 'Lihat FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::FAQ_CREATE => ['label' => 'Tambah FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::FAQ_UPDATE => ['label' => 'Ubah FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
+            self::FAQ_DELETE => ['label' => 'Hapus FAQ', 'group' => 'Konten Publik', 'roles' => [$H]],
 
             self::ROLE_VIEW => ['label' => 'Lihat daftar peran', 'group' => 'Peran', 'roles' => [$H]],
             self::ROLE_CREATE => ['label' => 'Buat peran', 'group' => 'Peran', 'roles' => [$H]],

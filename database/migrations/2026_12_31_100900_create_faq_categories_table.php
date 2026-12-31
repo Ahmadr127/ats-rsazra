@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('faq_categories', function (Blueprint $table) {
             $table->id();
+            $table->string('nama');
+            $table->unsignedInteger('urutan')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
+
+            $table->index(['is_active', 'urutan']);
         });
     }
 

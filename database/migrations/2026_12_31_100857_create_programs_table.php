@@ -13,7 +13,19 @@ return new class extends Migration
     {
         Schema::create('programs', function (Blueprint $table) {
             $table->id();
+            $table->string('judul');
+            $table->string('slug')->unique();
+            $table->string('kategori'); // program|activity|event
+            $table->text('ringkasan')->nullable();
+            $table->text('konten')->nullable();
+            $table->string('gambar_path')->nullable();
+            $table->string('alt_text')->nullable();
+            $table->string('link_url')->nullable();
+            $table->unsignedInteger('urutan')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
+
+            $table->index(['kategori', 'is_active', 'urutan']);
         });
     }
 

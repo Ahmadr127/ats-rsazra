@@ -9,13 +9,17 @@ use App\Models\Candidate;
 use App\Models\DiscSubmission;
 use App\Models\EmailTemplate;
 use App\Models\Employee;
+use App\Models\Faq;
+use App\Models\FaqCategory;
 use App\Models\InterviewResult;
 use App\Models\InterviewTemplate;
 use App\Models\JobTemplate;
+use App\Models\LandingHighlight;
 use App\Models\MbtiSubmission;
 use App\Models\McuResult;
 use App\Models\OfferingLetter;
 use App\Models\OnboardingResult;
+use App\Models\Program;
 use App\Models\QuestionBankTemplate;
 use App\Models\SikoSubmission;
 use App\Models\TestSubmission;
@@ -88,13 +92,17 @@ class AppServiceProvider extends ServiceProvider
             DiscSubmission::class,
             EmailTemplate::class,
             Employee::class,
+            Faq::class,
+            FaqCategory::class,
             InterviewResult::class,
             InterviewTemplate::class,
             JobTemplate::class,
+            LandingHighlight::class,
             McuResult::class,
             MbtiSubmission::class,
             OfferingLetter::class,
             OnboardingResult::class,
+            Program::class,
             QuestionBankTemplate::class,
             SikoSubmission::class,
             TestSubmission::class,

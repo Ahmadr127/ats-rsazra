@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             QuestionBankTemplateSeeder::class,
             JobTemplateSeeder::class,
             VacancySeeder::class,
+            LandingContentSeeder::class,
         ]);
 
         User::firstOrCreate(

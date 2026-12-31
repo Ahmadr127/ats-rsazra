@@ -25,16 +25,60 @@ class UpdateSiteSettingRequest extends FormRequest
     {
         return [
             'settings' => ['required', 'array'],
+
+            // Hero / SEO karier (existing)
             'settings.hero_eyebrow' => ['required', 'string', 'max:255'],
             'settings.hero_title' => ['required', 'string', 'max:255'],
             'settings.hero_lede' => ['required', 'string', 'max:1000'],
             'settings.seo_title' => ['nullable', 'string', 'max:255'],
             'settings.seo_description' => ['nullable', 'string', 'max:500'],
+
+            // Kontak
             'settings.kontak_telepon' => ['required', 'string', 'max:50'],
             'settings.kontak_wa_nomor' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'settings.kontak_wa_label' => ['required', 'string', 'max:50'],
             'settings.kontak_email' => ['required', 'email', 'max:255'],
             'settings.kontak_alamat' => ['required', 'string', 'max:500'],
+
+            // Landing hero & video
+            'settings.landing_hero_title' => ['nullable', 'string', 'max:255'],
+            'settings.landing_hero_subtitle' => ['nullable', 'string', 'max:500'],
+            'settings.landing_hero_image' => ['nullable', 'string', 'max:500'],
+            'settings.landing_video_title' => ['nullable', 'string', 'max:255'],
+            'settings.landing_video_description' => ['nullable', 'string', 'max:1000'],
+            'settings.landing_video_thumbnail' => ['nullable', 'string', 'max:500'],
+            'settings.landing_video_url' => ['nullable', 'string', 'max:500'],
+
+            // Landing CTA
+            'settings.landing_activity_title' => ['nullable', 'string', 'max:255'],
+            'settings.landing_activity_description' => ['nullable', 'string', 'max:1000'],
+            'settings.landing_event_title' => ['nullable', 'string', 'max:255'],
+            'settings.landing_event_description' => ['nullable', 'string', 'max:1000'],
+
+            // Banner halaman
+            'settings.lowongan_banner_title' => ['nullable', 'string', 'max:255'],
+            'settings.lowongan_banner_description' => ['nullable', 'string', 'max:1000'],
+            'settings.program_banner_title' => ['nullable', 'string', 'max:255'],
+            'settings.program_banner_description' => ['nullable', 'string', 'max:1000'],
+            'settings.bantuan_banner_title' => ['nullable', 'string', 'max:255'],
+            'settings.bantuan_banner_description' => ['nullable', 'string', 'max:1000'],
+
+            // SEO per halaman
+            'settings.lowongan_seo_title' => ['nullable', 'string', 'max:255'],
+            'settings.lowongan_seo_description' => ['nullable', 'string', 'max:500'],
+            'settings.program_seo_title' => ['nullable', 'string', 'max:255'],
+            'settings.program_seo_description' => ['nullable', 'string', 'max:500'],
+            'settings.bantuan_seo_title' => ['nullable', 'string', 'max:255'],
+            'settings.bantuan_seo_description' => ['nullable', 'string', 'max:500'],
+
+            // Footer / sosmed
+            'settings.sosmed_instagram' => ['nullable', 'string', 'max:255'],
+            'settings.sosmed_facebook' => ['nullable', 'string', 'max:255'],
+            'settings.sosmed_youtube' => ['nullable', 'string', 'max:255'],
+            'settings.sosmed_x' => ['nullable', 'string', 'max:255'],
+            'settings.sosmed_linkedin' => ['nullable', 'string', 'max:255'],
+            'settings.footer_syarat_url' => ['nullable', 'string', 'max:255'],
+            'settings.footer_privasi_url' => ['nullable', 'string', 'max:255'],
         ];
     }
 

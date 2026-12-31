@@ -24,6 +24,10 @@ class UpdateUnitRequest extends FormRequest
 
         return [
             'nama' => ['required', 'string', 'max:255', Rule::unique('units', 'nama')->ignore($unit->id)],
+            'deskripsi' => ['nullable', 'string', 'max:1000'],
+            'urutan' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            'hapus_logo' => ['nullable', 'boolean'],
         ];
     }
 
@@ -34,6 +38,9 @@ class UpdateUnitRequest extends FormRequest
     {
         return [
             'nama' => 'Nama Unit',
+            'deskripsi' => 'Deskripsi',
+            'urutan' => 'Urutan',
+            'logo' => 'Logo',
         ];
     }
 }

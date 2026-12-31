@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class UnitController extends Controller
@@ -74,7 +75,22 @@ class UnitController extends Controller
 
     public function update(UpdateUnitRequest $request, Unit $unit): RedirectResponse
     {
-        $unit->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->boolean('hapus_logo') && $unit->logo_path) {
+            Storage::disk('public')->delete($unit->logo_path);
+            $data['logo_path'] = null;
+        }
+
+        if ($request->hasFile('logo')) {
+            if ($unit->logo_path) {
+                Storage::disk('public')->delete($unit->logo_path);
+            }
+            $data['logo_path'] = $request->file('logo')->store('units', 'public');
+        }
+
+        unset($data['logo'], $data['hapus_logo']);
+        $unit->update($data);
 
         return redirect()
             ->route('unit.index')

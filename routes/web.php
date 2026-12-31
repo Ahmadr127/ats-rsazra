@@ -38,6 +38,10 @@ use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\SikoTestController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteSettingController;
+use App\Http\Controllers\LandingHighlightController;
+use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\FaqCategoryController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\TestController;
 use App\Http\Controllers\TestReviewController;
 use App\Http\Controllers\UnitController;
@@ -187,6 +191,26 @@ Route::middleware('auth')->group(function () {
     Route::put('/pengaturan/tampilan', [SiteSettingController::class, 'update'])
         ->middleware('permission:'.Permissions::MENU_TAMPILAN)
         ->name('pengaturan-tampilan.update');
+
+    Route::resource('/pengaturan/mengapa-azra', LandingHighlightController::class)
+        ->parameters(['mengapa-azra' => 'landingHighlight'])
+        ->names('landing-highlight')
+        ->except(['show']);
+
+    Route::resource('/pengaturan/program', ProgramController::class)
+        ->parameters(['program' => 'programAdmin'])
+        ->names('program-admin')
+        ->except(['show']);
+
+    Route::resource('/pengaturan/kategori-faq', FaqCategoryController::class)
+        ->parameters(['kategori-faq' => 'faqCategory'])
+        ->names('faq-category')
+        ->except(['show']);
+
+    Route::resource('/pengaturan/faq', FaqController::class)
+        ->parameters(['faq' => 'faq'])
+        ->names('faq')
+        ->except(['show']);
 
     Route::get('/pengaturan/audit-log', [AuditLogController::class, 'index'])
         ->middleware('permission:'.Permissions::AUDIT_LOG_VIEW)

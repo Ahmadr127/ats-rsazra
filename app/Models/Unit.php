@@ -12,7 +12,14 @@ class Unit extends Model
     /** @use HasFactory<UnitFactory> */
     use HasFactory;
 
-    protected $fillable = ['nama'];
+    protected $fillable = ['nama', 'logo_path', 'deskripsi', 'urutan'];
+
+    protected function casts(): array
+    {
+        return [
+            'urutan' => 'integer',
+        ];
+    }
 
     public function vacancies(): HasMany
     {
