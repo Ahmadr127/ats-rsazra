@@ -1,450 +1,112 @@
 <x-layouts.career
-    :active="$active ?? ''"
-    :seo-title="$seoTitle ?? 'Karier - RS Azra'"
+    :active="$active ?? 'lowongan'"
+    :seo-title="$seoTitle ?? ($vacancy->judul_posisi.' - RS Azra')"
     :seo-description="$seoDescription ?? ''"
     :canonical="$canonical ?? null"
     :robots="$robots ?? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'"
 >
+@php
+  $logo = $vacancy->unit?->logo_path ? asset('storage/'.$vacancy->unit->logo_path) : asset('images/logo.png');
+  $applyUrl = route('karier.lamar', $vacancy);
+  $shareUrl = route('lowongan-kerja.show', ['slug' => $vacancy->slug]);
+@endphp
 <div style="height: 100%;">
   <div class="flex h-full flex-wrap overflow-hidden p-0">
     <div class="h-full w-full bg-white">
-      <div class="max-sm:text-center">
+      <div class="border-b border-[#e9e9e9] bg-[#f8fafa] px-[8%] py-6 [@media(max-width:30em)]:px-[5%]">
+        <a href="{{ route('lowongan-kerja.index') }}" class="inline-flex items-center gap-1 text-sm text-azra hover:underline">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Kembali ke daftar lowongan
+        </a>
+
+        <div class="mt-5 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div class="flex min-w-0 items-start gap-4">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-[0.75rem] border border-azra-line bg-white p-2">
+              <img src="{{ $logo }}" alt="{{ $vacancy->unit?->nama ?? 'RS Azra' }}" class="h-full w-full object-contain">
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-azra">{{ $vacancy->unit?->nama ?? 'RS Azra' }}</p>
+              <h1 class="mt-1 text-[1.75rem] font-bold leading-tight text-azra-ink [@media(max-width:30em)]:text-[1.4rem]">{{ $vacancy->judul_posisi }}</h1>
+              <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-azra-muted">
+                <span class="inline-flex items-center gap-2"><svg class="h-4 w-4 text-azra" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>{{ $vacancy->jenis_pekerjaan?->label() ?? '-' }}</span>
+                <span class="inline-flex items-center gap-2"><svg class="h-4 w-4 text-azra" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 00-.491 6.347A48.62 48.62 0 0112 20.904a48.62 48.62 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.636 50.636 0 00-2.658-.813A59.906 59.906 0 0112 3.493a59.903 59.903 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0112 13.489a50.702 50.702 0 017.74-3.342"/></svg>{{ $vacancy->lulusan?->label() ?? '-' }}</span>
+                <span class="inline-flex items-center gap-2"><svg class="h-4 w-4 text-azra" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>{{ $vacancy->lokasi_penempatan ?? 'RS Azra' }}</span>
+                <span class="inline-flex items-center gap-2"><svg class="h-4 w-4 text-azra" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Batas lamaran: {{ optional($vacancy->tenggat_lamaran)->translatedFormat('d F Y') ?? '-' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex shrink-0 gap-3">
+            <a href="{{ $applyUrl }}" class="inline-flex h-11 items-center justify-center rounded-[0.375rem] bg-azra px-6 text-sm font-semibold text-white hover:bg-azra-dark">Lamar Sekarang</a>
+            <button type="button" onclick="navigator.share ? navigator.share({title: @js($vacancy->judul_posisi), url: @js($shareUrl)}) : (navigator.clipboard && navigator.clipboard.writeText(@js($shareUrl)))" class="inline-flex h-11 items-center justify-center rounded-[0.375rem] border border-azra px-5 text-sm font-medium text-azra hover:bg-[#f0fbfa]">Bagikan</button>
+          </div>
+        </div>
       </div>
-      <div>
-        <div class="fixed top-[4.3rem] z-[3] w-full bg-white opacity-0 shadow-[0_0.625rem_0.313rem_0_rgba(0,0,0,0.1)] [@media(max-width:64em)]:hidden!" style="display: block; opacity: 1; animation-fill-mode: both; animation-duration: 1000ms; animation-delay: 0ms; animation-iteration-count: 1; animation-name: react-reveal-952941984962985-2;">
-          <div class="mx-[8%] [@media(max-width:30em)]:m-[2.5%_5%]">
-            <div class="flex h-full flex-col justify-between rounded-[1rem] border-0 bg-white p-[1.5rem] [@media(max-width:30em)]:p-[1.25rem]">
-              <div class="flex justify-between mb-[1rem]" style="margin: -5px;">
-                <div class="relative min-h-[1px] shrink-0 w-[33.333333%] sm:w-[33.333333%] md:w-[8.333333%] lg:w-[8.333333%]" style="padding: 5px;">
-                  <img class="aspect-[1/1] h-[3.75rem] w-auto rounded-[0.75rem] border-[0.063rem] border-azra-line p-[0.2rem] object-contain" src="/images/logo.png" width="52" height="52">
-                </div>
-                <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[100%] lg:w-[54.166667%]" style="padding: 5px;">
-                  <h3 class="m-0 mr-[0.75rem] inline-block text-[1rem] leading-[1.625rem] font-bold">
-                    Perawat ICU
-                  </h3>
-                  <p class="text-[0.875rem] leading-[1.375rem] text-azra">
-                  </p>
-                  <div class="flex w-full mt-0! mx-[-0.313rem]! mb-0!" style="margin: -5px;">
-                    <div class="relative min-h-[1px] shrink-0" style="padding: 5px;">
-                      <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                        <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16" draggable="false">
-                        Keperawatan
-                      </p>
-                    </div>
-                    <div class="relative min-h-[1px] shrink-0" style="padding: 5px;">
-                      <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                        <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle" class="inline-block h-[1em] w-[1em] overflow-visible align-[-0.125em] text-[0.5rem] leading-[1.188rem] mb-[0.05rem] text-[#c4e2e0] select-none" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8z"></path></svg>
-                        Lulusan Baru &amp; Profesional
-                      </p>
-                    </div>
-                    <div class="relative min-h-[1px] shrink-0" style="padding: 5px;">
-                      <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                        <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16" draggable="false">
-                        <span>Batas Lamar</span>
-                        : 31 Desember 2026
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[100%] lg:w-[37.5%] flex flex-col justify-between" style="padding: 5px;">
-                  <div class="flex justify-end w-full mt-0! mx-[-0.313rem]! mb-[1.25rem]! [@media(max-width:48em)]:justify-start! h-full" style="margin: -10px;">
-                    <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[16.666667%] lg:w-[50%]" style="padding: 10px;">
-                      <div>
-                        <button class="float-right w-full cursor-pointer border-0 bg-inherit p-0 [&>img]:select-none" type="button">
-                          <img src="/images/landing/035-img-icon.webp" role="presentation" draggable="false" width="20" height="20">
-                          <span>Bagikan</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="flex justify-end" style="margin: -10px;">
-                    <div class="relative min-h-[1px] shrink-0 w-[100%] order-0 sm:w-[100%] sm:order-0 md:w-[50%] md:order-1 lg:w-[50%] lg:order-1" style="padding: 10px;">
-                      <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-azra text-white hover:bg-azra hover:text-white focus:bg-white active:bg-white"><span>Lamar</span></button>
-                    </div>
-                  </div>
-                </div>
+
+      <div class="px-[8%] py-8 [@media(max-width:30em)]:px-[5%]">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div class="min-w-0">
+            <section class="mb-8">
+              <h2 class="mb-4 text-[1.25rem] font-semibold text-azra-ink">Deskripsi Pekerjaan</h2>
+              <div class="prose prose-sm max-w-none text-azra-muted [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-3 [&_li]:mb-1">
+                {!! nl2br(e((string) $vacancy->deskripsi_pekerjaan)) !!}
               </div>
-            </div>
+            </section>
+
+            <section>
+              <h2 class="mb-4 text-[1.25rem] font-semibold text-azra-ink">Kualifikasi</h2>
+              <div class="prose prose-sm max-w-none text-azra-muted [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-3 [&_li]:mb-1">
+                {!! nl2br(e((string) $vacancy->kualifikasi)) !!}
+              </div>
+            </section>
           </div>
+
+          <aside class="space-y-5">
+            <div class="rounded-[0.75rem] border border-[#e9e9e9] bg-white p-5">
+              <h3 class="mb-4 text-base font-semibold text-azra-ink">Ringkasan Lowongan</h3>
+              <dl class="space-y-3 text-sm">
+                <div><dt class="text-azra-muted">Unit</dt><dd class="font-medium text-azra-ink">{{ $vacancy->unit?->nama ?? '-' }}</dd></div>
+                <div><dt class="text-azra-muted">Jenis Pekerjaan</dt><dd class="font-medium text-azra-ink">{{ $vacancy->jenis_pekerjaan?->label() ?? '-' }}</dd></div>
+                <div><dt class="text-azra-muted">Pendidikan</dt><dd class="font-medium text-azra-ink">{{ $vacancy->lulusan?->label() ?? '-' }}</dd></div>
+                <div><dt class="text-azra-muted">Jumlah Posisi</dt><dd class="font-medium text-azra-ink">{{ $vacancy->jumlah_posisi ?? '-' }}</dd></div>
+                <div><dt class="text-azra-muted">Batas Lamaran</dt><dd class="font-medium text-azra-ink">{{ optional($vacancy->tenggat_lamaran)->translatedFormat('d F Y') ?? '-' }}</dd></div>
+              </dl>
+              <a href="{{ $applyUrl }}" class="mt-5 inline-flex h-11 w-full items-center justify-center rounded-[0.375rem] bg-azra px-6 text-sm font-semibold text-white hover:bg-azra-dark">Lamar Sekarang</a>
+            </div>
+
+            <div class="rounded-[0.75rem] border border-[#e9e9e9] bg-[#f8fafa] p-5">
+              <h3 class="mb-3 text-base font-semibold text-azra-ink">Tentang RS Azra</h3>
+              <p class="text-sm leading-relaxed text-azra-muted">{{ \App\Models\SiteSetting::get('kontak_alamat', 'RS Azra Bogor') }}</p>
+              <p class="mt-3 text-sm text-azra-muted">{{ \App\Models\SiteSetting::get('kontak_email', '') }}</p>
+              <p class="mt-1 text-sm text-azra-muted">{{ \App\Models\SiteSetting::get('kontak_telepon', '') }}</p>
+            </div>
+          </aside>
         </div>
-        <div class="fixed top-[3.45rem] z-[100] block w-full animate-[slide-out-top_0.5s_cubic-bezier(0.55,0.085,0.68,0.53)_0s_1_normal_both_running] bg-white px-[5%] py-[0.625rem] shadow-[0_0.063rem_0.125rem_rgba(0,0,0,0.2),0_0.063rem_0.125rem_0.125rem_rgba(0,0,0,0.08)] [@media(min-width:64em)]:hidden">
-          <h3 class="mb-0 text-[1rem] leading-[1.625rem] font-bold">
-            Perawat ICU
-          </h3>
-          <p class="mb-[0.625rem] text-[0.75rem] leading-[1.188rem] text-azra">
-            RS Azra
-          </p>
-          <div class="flex" style="margin-left: -10px; margin-right: -10px;">
-            <div class="relative min-h-[1px] shrink-0 w-[83.333333%]" style="padding-left: 10px; padding-right: 10px;">
-              <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-azra text-[0.75rem] text-white hover:bg-white focus:bg-white active:bg-white"><span>Lamar</span></button>
-            </div>
-            <div class="relative min-h-[1px] shrink-0 w-[16.666667%]" style="padding-left: 10px; padding-right: 10px;">
-              <div>
-                <button type="button" class="relative inline-block h-[32px] cursor-pointer py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap text-[rgba(0,0,0,0.65)] shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-white px-0 hover:bg-white focus:bg-white active:bg-white"><img src="/images/landing/035-img-icon.webp" alt="Share Icon"></button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="w-full bg-[#f8fafa] px-[8%] py-[0.5rem] text-[0.75rem] leading-[1.188rem] font-bold max-sm:px-[5%]">
-          <a class="text-azra-muted" href="{{ route('lowongan-kerja.index') }}"><span>Lowongan</span> / </a>
-          <span class="text-azra"><span>Detail pekerjaan</span></span>
-        </div>
-        <div class="relative mx-[8%] py-[2.5%] [@media(max-width:30em)]:mx-[5%]">
-          <div class="flex" style="margin: -10px -20px;">
-            <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[100%] lg:w-[75%]" style="padding: 10px 20px;">
-              <div>
-                <div class="flex h-full flex-col justify-between border-b-[0.125rem] border-azra-line bg-white pb-[2.5rem]">
-                  <div class="flex justify-between mb-[2.063rem]" style="margin: -10px;">
-                    <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[8.333333%] lg:w-[8.333333%]" style="padding: 10px;">
-                      <img class="aspect-[1/1] h-[3.75rem] w-auto rounded-[0.75rem] border-[0.063rem] border-azra-line p-[0.2rem] object-contain" src="/images/logo.png" alt="RS Azra" width="52" height="52">
-                    </div>
-                    <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[100%] lg:w-[91.666667%]" style="padding: 10px;">
-                      <h3 class="mr-[0.75rem] inline-block text-[1.438rem] leading-[2.313rem] font-bold max-sm:m-0 max-sm:text-[1.188rem] max-sm:leading-[1.875rem]">
-                        Perawat ICU
-                      </h3>
-                      <p class="text-[1rem] leading-[1.625rem] text-azra max-sm:text-[0.75rem] max-sm:leading-[1.375rem]">
-                        RS Azra
-                      </p>
-                      <div class="flex" style="margin: -5px;">
-                        <div class="relative min-h-[1px] shrink-0" style="padding: 5px;">
-                          <p class="mb-0 text-[0.875rem] leading-[1.375rem] max-sm:text-[0.75rem] max-sm:leading-[1.188rem]">
-                            <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16" draggable="false">
-                            Keperawatan
-                          </p>
-                        </div>
-                        <div class="relative min-h-[1px] shrink-0" style="padding: 5px;">
-                          <p class="mb-0 text-[0.875rem] leading-[1.375rem] max-sm:text-[0.75rem] max-sm:leading-[1.188rem]">
-                            <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle" class="inline-block h-[1em] w-[1em] overflow-visible align-[-0.125em] text-[0.5rem] leading-[1.188rem] mb-[0.05rem] text-[#c4e2e0] select-none" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8z"></path></svg>
-                            Lulusan Baru &amp; Profesional
-                          </p>
-                        </div>
-                        <div class="relative min-h-[1px] shrink-0" style="padding: 5px;">
-                          <p class="mb-0 text-[0.875rem] leading-[1.375rem] max-sm:text-[0.75rem] max-sm:leading-[1.188rem]">
-                            <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16" draggable="false">
-                            <span>Batas Lamar</span>
-                            : 31 Desember 2026
-                          </p>
-                        </div>
-                      </div>
-                      <div class="mt-[1.313rem] flex flex-col justify-between" xs="24" sm="24" md="24" lg="6">
-                        <div class="flex" style="margin: -10px;">
-                          <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[16.666667%]" style="padding: 10px;">
-                            <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-azra text-white hover:bg-azra hover:text-white focus:bg-white active:bg-white"><span>Lamar</span></button>
-                          </div>
-                          <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[16.666667%]" style="padding: 10px;">
-                            <div>
-                              <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap text-[rgba(0,0,0,0.65)] shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-white [&>img]:select-none hover:bg-[#eef7f6] hover:text-[rgba(0,0,0,0.65)] focus:text-[rgba(0,0,0,0.65)] focus:bg-white active:bg-white">
-                                <img src="/images/landing/035-img-icon.webp" width="20" height="20" draggable="false" role="presentation">
-                                <span> </span>
-                                <span>Bagikan</span>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+
+        @if(($relatedVacancies ?? collect())->isNotEmpty())
+          <section class="mt-10 border-t border-[#e9e9e9] pt-8">
+            <h2 class="mb-5 text-[1.25rem] font-semibold text-azra-ink">Pekerjaan Terkait</h2>
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              @foreach($relatedVacancies as $related)
+                @php $rDetail = route('lowongan-kerja.show', ['slug' => $related->slug]); $rLogo = $related->unit?->logo_path ? asset('storage/'.$related->unit->logo_path) : asset('images/logo.png'); @endphp
+                <article class="rounded-[0.75rem] border border-[#e9e9e9] bg-white p-5">
+                  <div class="mb-3 flex items-start gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9e9e9] bg-white p-1"><img src="{{ $rLogo }}" alt="" class="h-full w-full object-contain"></div>
+                    <div>
+                      <p class="text-xs text-azra-muted">{{ $related->unit?->nama ?? 'RS Azra' }}</p>
+                      <h3 class="text-[15px] font-semibold text-azra-ink"><a href="{{ $rDetail }}" class="hover:text-azra">{{ $related->judul_posisi }}</a></h3>
                     </div>
                   </div>
-                </div>
-              </div>
-              <div>
-                <div class="pt-[3.75rem]">
-                  <h3 class="mb-[0.625rem] text-[1rem] font-bold [@media(max-width:30em)]:text-[0.875rem]">
-                    <span>Deskripsi Pekerjaan</span>
-                  </h3>
-                  <div class="mb-[2.5rem]">
-                    <span>
-                      <p>
-                        Perawat ICU bertanggung jawab memberikan asuhan keperawatan kepada pasien kritis di ruang Intensive Care Unit (ICU) RS Azra, bekerja sama dengan tim medis dalam pemantauan, tindakan, dan dokumentasi perawatan pasien.
-                      </p>
-                      <ol>
-                        <li>
-                          Melakukan pengkajian keperawatan dan memantau tanda-tanda vital pasien secara berkala.
-                        </li>
-                        <li>
-                          Memberikan asuhan keperawatan sesuai standar dan rencana perawatan yang ditetapkan.
-                        </li>
-                        <li>
-                          Mengoperasikan dan merawat alat medis di ruang ICU serta memastikan kesiapan alat.
-                        </li>
-                        <li>
-                          Mendokumentasikan tindakan keperawatan secara akurat pada rekam medis pasien.
-                        </li>
-                        <li>
-                          Berkolaborasi dengan dokter, apoteker, dan tenaga kesehatan lain dalam tim perawatan pasien.
-                        </li>
-                      </ol>
-                    </span>
-                  </div>
-                  <h3 class="mb-[0.625rem] text-[1rem] font-bold [@media(max-width:30em)]:text-[0.875rem]">
-                    <span>Persyaratan</span>
-                  </h3>
-                  <div class="mb-[2.5rem]">
-                    <span>
-                      <ol>
-                        <li>
-                          Pendidikan minimal D3 Keperawatan atau Profesi Ners; memiliki STR aktif.
-                        </li>
-                        <li>
-                          Terbuka untuk lulusan baru maupun kandidat berpengalaman di ruang perawatan intensif.
-                        </li>
-                        <li>
-                          Memiliki kemampuan komunikasi, kerja sama tim, dan empati yang baik terhadap pasien serta keluarga.
-                        </li>
-                        <li>
-                          Mampu bekerja dalam tekanan, disiplin, dan bersedia bekerja dengan sistem shift.
-                        </li>
-                        <li>
-                          Bersedia ditempatkan di
-                          <strong>RS Azra</strong>
-                          dan mengikuti pelatihan internal yang diselenggarakan rumah sakit.
-                        </li>
-                      </ol>
-                    </span>
-                  </div>
-                </div>
-              </div>
+                  <p class="mb-4 text-[13px] text-azra-muted">{{ $related->jenis_pekerjaan?->label() ?? '-' }} · {{ $related->lulusan?->label() ?? '-' }}</p>
+                  <a href="{{ $rDetail }}" class="inline-flex h-9 items-center justify-center rounded-[0.375rem] border border-azra px-4 text-sm font-medium text-azra hover:bg-[#f0fbfa]">Lihat Detail</a>
+                </article>
+              @endforeach
             </div>
-            <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[100%] lg:w-[25%]" style="padding: 10px 20px;">
-              <aside class="rounded-[0.5rem] border-[0.063rem] border-azra-line px-[1.25rem] py-[1.875rem]">
-                <h3 class="mb-[1.25rem] border-b-[0.125rem] border-azra-line pb-[1.25rem] text-[1rem] leading-[1.625rem] font-bold">
-                  <span>Tentang Perusahaan</span>
-                </h3>
-                <h4 class="text-[0.875rem] leading-[1.375rem] font-bold">
-                  RS Azra
-                </h4>
-                <p class="text-[0.875rem] leading-[1.375rem]">
-                  <span>
-                    RS Azra adalah rumah sakit yang berkomitmen memberikan pelayanan kesehatan berkualitas bagi masyarakat. Kami membuka kesempatan berkarir bagi tenaga kesehatan dan profesional yang ingin tumbuh bersama kami.
-                  </span>
-                </p>
-                <h4 class="text-[0.875rem] leading-[1.375rem] font-bold">
-                  <span>Alamat Kantor</span>
-                </h4>
-                <p class="text-[0.875rem] leading-[1.375rem]">
-                  Jl. Raya Syehk Nawawi No. 11, Kediri, Tangerang, Banten
-                </p>
-                <h4 class="text-[0.875rem] leading-[1.375rem] font-bold">
-                  <span>Industri</span>
-                </h4>
-                <p class="text-[0.875rem] leading-[1.375rem]">
-                  Rumah Sakit
-                </p>
-                <h4 class="text-[0.875rem] leading-[1.375rem] font-bold">
-                  Website
-                </h4>
-                <p class="text-[0.875rem] leading-[1.375rem] mb-[1.25rem] border-b-[0.125rem] border-azra-line pb-[1.25rem]">
-                  https://rsazra.co.id
-                </p>
-                <div class="text-center text-[0.875rem]">
-                  <a class="font-bold text-azra hover:text-azra" href="#">
-                    <span>Lihat Detail Perusahaan</span>
-                    <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="arrow-right" class="inline-block h-[1em] w-[0.875em] overflow-visible align-[-0.125em]" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M190.5 66.9l22.2-22.2c9.4-9.4 24.6-9.4 33.9 0L441 239c9.4 9.4 9.4 24.6 0 33.9L246.6 467.3c-9.4 9.4-24.6 9.4-33.9 0l-22.2-22.2c-9.5-9.5-9.3-25 .4-34.3L311.4 296H24c-13.3 0-24-10.7-24-24v-32c0-13.3 10.7-24 24-24h287.4L190.9 101.2c-9.8-9.3-10-24.8-.4-34.3z"></path></svg>
-                  </a>
-                </div>
-              </aside>
-            </div>
-          </div>
-        </div>
-        <aside class="bg-[#f8fafa] pt-[1rem]">
-          <div class="mx-[8%] my-[2.5%] [@media(max-width:30em)]:mx-[5%]">
-            <div>
-              <h2 class="text-[1.438rem] leading-[2.313rem] font-bold text-azra [@media(max-width:30em)]:text-[1.188rem]">
-                <span>Pekerjaan terkait</span>
-              </h2>
-              <div class="mb-[2.5rem] h-[0.2rem] w-[6.25rem] bg-azra">
-              </div>
-            </div>
-            <div class="mb-[3rem]">
-              <div class="flex" style="margin: -15px;">
-                <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[50%] md:w-[50%] lg:w-[33.333333%] xl:w-[33.333333%]" style="padding: 15px;">
-                  <div class="flex h-full flex-col justify-between rounded-[1rem] border-[0.125rem] border-azra-line bg-white p-[1.5rem] [@media(max-width:30em)]:p-[1.25rem]">
-                    <div class="mb-[1rem]">
-                      <div class="flex justify-between items-center" style="margin: -10px;">
-                        <div class="relative min-h-[1px] shrink-0 w-[25%]" style="padding: 10px;">
-                          <img class="aspect-[1/1] h-full w-full object-contain" src="/images/logo.png" alt="RS Azra" width="65" height="65">
-                        </div>
-                        <div class="relative min-h-[1px] shrink-0" style="padding: 10px;">
-                          <div class="flex justify-end items-center [@media(max-width:48em)]:justify-start!" style="margin: -3px;">
-                            <div class="relative min-h-[1px] shrink-0" style="padding: 3px;">
-                              <div>
-                                <button class="float-right w-full cursor-pointer border-0 bg-inherit p-0 [&>img]:select-none" type="button" draggable="false">
-                                  <img src="/images/landing/035-img-icon.webp" role="presentation" draggable="false" width="16" height="16">
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <h3 class="m-0 line-clamp-2 text-[1rem] leading-[1.625rem] font-bold whitespace-normal">
-                      Bidan Rawat Inap
-                    </h3>
-                    <p class="text-[0.875rem] leading-[1.375rem] text-azra">
-                      RS Azra
-                    </p>
-                    <div class="flex" style="margin-left: -5px; margin-right: -5px;">
-                      <div class="relative min-h-[1px] shrink-0" style="padding-left: 5px; padding-right: 5px;">
-                        <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                          <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16">
-                          Keperawatan
-                        </p>
-                      </div>
-                      <div class="relative min-h-[1px] shrink-0" style="padding-left: 5px; padding-right: 5px;">
-                        <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                          <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle" class="inline-block h-[1em] w-[1em] overflow-visible align-[-0.125em] text-[0.5rem] leading-[1.188rem] mb-[0.063rem] text-[#c4e2e0] select-none" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8z"></path></svg>
-                          Lulusan Baru
-                        </p>
-                      </div>
-                    </div>
-                    <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                      <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16">
-                      <span>Batas Lamar</span>
-                      : 15 Januari 2027
-                    </p>
-                    <div class="clear-both my-[1rem] block h-[1px] w-full min-w-full bg-azra-line" role="separator">
-                    </div>
-                    <div class="flex" style="margin: -10px;">
-                      <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[50%]" style="padding: 10px;">
-                        <a href="{{ route('lowongan-kerja.show', ['slug' =>
-                          'pemberdaya-muda']) }}">
-                          <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-white text-azra hover:bg-[#eef7f6] hover:text-azra focus:bg-white active:bg-white"><span>Lihat Detail</span></button>
-                        </a>
-                      </div>
-                      <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[50%]" style="padding: 10px;">
-                        <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-azra text-white hover:bg-azra hover:text-white focus:bg-white active:bg-white"><span>Lamar</span></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[50%] md:w-[50%] lg:w-[33.333333%] xl:w-[33.333333%]" style="padding: 15px;">
-                  <div class="flex h-full flex-col justify-between rounded-[1rem] border-[0.125rem] border-azra-line bg-white p-[1.5rem] [@media(max-width:30em)]:p-[1.25rem]">
-                    <div class="mb-[1rem]">
-                      <div class="flex justify-between items-center" style="margin: -10px;">
-                        <div class="relative min-h-[1px] shrink-0 w-[25%]" style="padding: 10px;">
-                          <img class="aspect-[1/1] h-full w-full object-contain" src="/images/logo.png" alt="RS Azra" width="65" height="65">
-                        </div>
-                        <div class="relative min-h-[1px] shrink-0" style="padding: 10px;">
-                          <div class="flex justify-end items-center [@media(max-width:48em)]:justify-start!" style="margin: -3px;">
-                            <div class="relative min-h-[1px] shrink-0" style="padding: 3px;">
-                              <div>
-                                <button class="float-right w-full cursor-pointer border-0 bg-inherit p-0 [&>img]:select-none" type="button" draggable="false">
-                                  <img src="/images/landing/035-img-icon.webp" role="presentation" draggable="false" width="16" height="16">
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <h3 class="m-0 line-clamp-2 text-[1rem] leading-[1.625rem] font-bold whitespace-normal">
-                      Analis Laboratorium
-                    </h3>
-                    <p class="text-[0.875rem] leading-[1.375rem] text-azra">
-                      RS Azra
-                    </p>
-                    <div class="flex" style="margin-left: -5px; margin-right: -5px;">
-                      <div class="relative min-h-[1px] shrink-0" style="padding-left: 5px; padding-right: 5px;">
-                        <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                          <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16">
-                          Keperawatan
-                        </p>
-                      </div>
-                      <div class="relative min-h-[1px] shrink-0" style="padding-left: 5px; padding-right: 5px;">
-                        <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                          <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle" class="inline-block h-[1em] w-[1em] overflow-visible align-[-0.125em] text-[0.5rem] leading-[1.188rem] mb-[0.063rem] text-[#c4e2e0] select-none" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8z"></path></svg>
-                          Lulusan Baru
-                        </p>
-                      </div>
-                    </div>
-                    <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                      <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16">
-                      <span>Batas Lamar</span>
-                      : 15 Januari 2027
-                    </p>
-                    <div class="clear-both my-[1rem] block h-[1px] w-full min-w-full bg-azra-line" role="separator">
-                    </div>
-                    <div class="flex" style="margin: -10px;">
-                      <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[50%]" style="padding: 10px;">
-                        <a href="{{ route('lowongan-kerja.show', ['slug' =>
-                          'pemberdaya-muda']) }}">
-                          <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-white text-azra hover:bg-[#eef7f6] hover:text-azra focus:bg-white active:bg-white"><span>Lihat Detail</span></button>
-                        </a>
-                      </div>
-                      <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[50%]" style="padding: 10px;">
-                        <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-azra text-white hover:bg-azra hover:text-white focus:bg-white active:bg-white"><span>Lamar</span></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[50%] md:w-[50%] lg:w-[33.333333%] xl:w-[33.333333%]" style="padding: 15px;">
-                  <div class="flex h-full flex-col justify-between rounded-[1rem] border-[0.125rem] border-azra-line bg-white p-[1.5rem] [@media(max-width:30em)]:p-[1.25rem]">
-                    <div class="mb-[1rem]">
-                      <div class="flex justify-between items-center" style="margin: -10px;">
-                        <div class="relative min-h-[1px] shrink-0 w-[25%]" style="padding: 10px;">
-                          <img class="aspect-[1/1] h-full w-full object-contain" src="/images/logo.png" alt="RS Azra" width="65" height="65">
-                        </div>
-                        <div class="relative min-h-[1px] shrink-0" style="padding: 10px;">
-                          <div class="flex justify-end items-center [@media(max-width:48em)]:justify-start!" style="margin: -3px;">
-                            <div class="relative min-h-[1px] shrink-0" style="padding: 3px;">
-                              <div>
-                                <button class="float-right w-full cursor-pointer border-0 bg-inherit p-0 [&>img]:select-none" type="button" draggable="false">
-                                  <img src="/images/landing/035-img-icon.webp" role="presentation" draggable="false" width="16" height="16">
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <h3 class="m-0 line-clamp-2 text-[1rem] leading-[1.625rem] font-bold whitespace-normal">
-                      Apoteker
-                    </h3>
-                    <p class="text-[0.875rem] leading-[1.375rem] text-azra">
-                      RS Azra
-                    </p>
-                    <div class="flex" style="margin-left: -5px; margin-right: -5px;">
-                      <div class="relative min-h-[1px] shrink-0" style="padding-left: 5px; padding-right: 5px;">
-                        <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                          <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16">
-                          Keperawatan
-                        </p>
-                      </div>
-                      <div class="relative min-h-[1px] shrink-0" style="padding-left: 5px; padding-right: 5px;">
-                        <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                          <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle" class="inline-block h-[1em] w-[1em] overflow-visible align-[-0.125em] text-[0.5rem] leading-[1.188rem] mb-[0.063rem] text-[#c4e2e0] select-none" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8z"></path></svg>
-                          Lulusan Baru
-                        </p>
-                      </div>
-                    </div>
-                    <p class="mb-[0.5rem] text-[0.75rem] leading-[1.188rem]">
-                      <img src="/images/landing/035-img-icon.webp" class="select-none" role="presentation" width="16" height="16">
-                      <span>Batas Lamar</span>
-                      : 15 Januari 2027
-                    </p>
-                    <div class="clear-both my-[1rem] block h-[1px] w-full min-w-full bg-azra-line" role="separator">
-                    </div>
-                    <div class="flex" style="margin: -10px;">
-                      <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[50%]" style="padding: 10px;">
-                        <a href="{{ route('lowongan-kerja.show', ['slug' =>
-                          'pemberdaya-muda']) }}">
-                          <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-white text-azra hover:bg-[#eef7f6] hover:text-azra focus:bg-white active:bg-white"><span>Lihat Detail</span></button>
-                        </a>
-                      </div>
-                      <div class="relative min-h-[1px] shrink-0 w-[100%] sm:w-[100%] md:w-[50%] lg:w-[50%]" style="padding: 10px;">
-                        <button type="button" class="relative inline-block h-[32px] cursor-pointer px-[15px] py-0 text-center text-[14px] leading-[1.499] font-normal whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.015)] transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)] select-none [touch-action:manipulation] [outline:0] w-full rounded-[0.5rem] border-0 bg-azra text-white hover:bg-azra hover:text-white focus:bg-white active:bg-white"><span>Lamar</span></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="flex justify-center">
-              <a class="mb-[3.75rem] rounded-[0.25rem] px-[0.75rem] py-[0.375rem] font-bold text-azra hover:bg-[#eef7f6]" href="{{ route('lowongan-kerja.index') }}"><span>Lihat Lowongan Lain</span></a>
-            </div>
-          </div>
-        </aside>
+          </section>
+        @endif
       </div>
     </div>
   </div>
 </div>
+
+<x-career.sticky-search :action="route('lowongan-kerja.index')" :options="($units ?? collect())->pluck('nama', 'id')" />
 </x-layouts.career>

@@ -44,7 +44,6 @@ class FaqController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
         $data['is_popular'] = $request->boolean('is_popular');
-        $data['urutan'] = $data['urutan'] ?? 0;
         Faq::create($data);
 
         return redirect()->route('faq.index')->with('status', 'FAQ berhasil ditambahkan.');
@@ -64,7 +63,6 @@ class FaqController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
         $data['is_popular'] = $request->boolean('is_popular');
-        $data['urutan'] = $data['urutan'] ?? 0;
         $faq->update($data);
 
         return redirect()->route('faq.index')->with('status', 'FAQ berhasil diperbarui.');

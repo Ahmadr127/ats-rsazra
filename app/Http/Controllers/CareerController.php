@@ -3,11 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EmploymentType;
+use App\Enums\ProgramCategory;
 use App\Enums\VacancyStatus;
+use App\Models\Faq;
+use App\Models\FaqCategory;
+use App\Models\LandingHighlight;
+use App\Models\Program;
 use App\Models\SiteSetting;
 use App\Models\Unit;
 use App\Models\Vacancy;
 use App\Services\CareerSeo;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CareerController extends Controller
@@ -19,7 +25,7 @@ class CareerController extends Controller
     {
         $totalRoles = (int) Vacancy::query()->publiclyListed()->count();
 
-        $units = Unit::whereHas('vacancies', fn ($q) => $q->publiclyListed())
+        $units = Unit::query()
             ->withCount(['vacancies as published_count' => fn ($q) => $q->publiclyListed()])
             ->orderBy('nama')
             ->get();
@@ -31,18 +37,35 @@ class CareerController extends Controller
 
         $tokenValues = $seo->values($totalRoles, $units->count(), $latestTitles);
 
-        $heroLede = $seo->hero((string) SiteSetting::get('hero_lede', ''), $tokenValues);
         $seoTitle = $seo->title((string) SiteSetting::get('seo_title', ''), $tokenValues);
         $seoDescription = $seo->description(
             (string) SiteSetting::get('seo_description', ''),
-            $heroLede,
+            $seo->hero((string) SiteSetting::get('hero_lede', ''), $tokenValues),
             $tokenValues,
         );
+
+        $highlights = LandingHighlight::query()->active()->ordered()->get();
+        $activities = Program::query()->active()->category(ProgramCategory::Activity)->ordered()->limit(8)->get();
+        $events = Program::query()->active()->category(ProgramCategory::Event)->ordered()->limit(8)->get();
 
         return view('career.landing', [
             'active' => 'home',
             'totalRoles' => $totalRoles,
             'units' => $units,
+            'highlights' => $highlights,
+            'activities' => $activities,
+            'events' => $events,
+            'landingHeroTitle' => (string) SiteSetting::get('landing_hero_title', 'Mari Membangun Masa Depan Bersama'),
+            'landingHeroSubtitle' => (string) SiteSetting::get('landing_hero_subtitle', 'Bergabunglah dengan tim kami untuk menciptakan perubahan yang berarti.'),
+            'landingHeroImage' => SiteSetting::get('landing_hero_image'),
+            'videoTitle' => (string) SiteSetting::get('landing_video_title', 'Mulailah Kariermu Bersama Azra!'),
+            'videoDescription' => (string) SiteSetting::get('landing_video_description', ''),
+            'videoThumbnail' => SiteSetting::get('landing_video_thumbnail'),
+            'videoUrl' => SiteSetting::get('landing_video_url'),
+            'activityTitle' => (string) SiteSetting::get('landing_activity_title', 'Aktivitas'),
+            'activityDescription' => (string) SiteSetting::get('landing_activity_description', ''),
+            'eventTitle' => (string) SiteSetting::get('landing_event_title', 'Event'),
+            'eventDescription' => (string) SiteSetting::get('landing_event_description', ''),
             'seoTitle' => $seoTitle,
             'seoDescription' => $seoDescription,
             'robots' => 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
@@ -50,45 +73,124 @@ class CareerController extends Controller
         ]);
     }
 
-    public function lowongan(): View
+    public function lowongan(Request $request, CareerSeo $seo): View
     {
+        $q = trim((string) $request->query('q', ''));
+        $unitFilter = array_filter(array_map('intval', (array) $request->query('unit', [])));
+        $typeFilter = array_filter((array) $request->query('type', []));
+
+        $query = Vacancy::with('unit')->publiclyListed();
+        if ($q !== '') {
+            $escaped = addcslashes($q, '%_\\');
+            $query->whereRaw('LOWER(judul_posisi) LIKE ?', ['%'.strtolower($escaped).'%']);
+        }
+        if (! empty($unitFilter)) {
+            $query->whereIn('unit_id', $unitFilter);
+        }
+        if (! empty($typeFilter)) {
+            $query->whereIn('jenis_pekerjaan', $typeFilter);
+        }
+
+        $vacancies = (clone $query)
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->paginate(9)
+            ->withQueryString();
+
+        $total = (int) (clone $query)->count();
+        $units = Unit::whereHas('vacancies', fn ($q2) => $q2->publiclyListed())->orderBy('nama')->get();
+        $latestTitles = Vacancy::query()->publiclyListed()->orderByRaw('COALESCE(published_at, created_at) DESC')->limit(3)->pluck('judul_posisi');
+        $tokenValues = $seo->values($total, $units->count(), $latestTitles);
+
+        $isFiltered = $q !== '' || ! empty($unitFilter) || ! empty($typeFilter);
+
         return view('career.lowongan', [
-            'total' => 173,
-            'shown' => 12,
             'active' => 'lowongan',
-            'seoTitle' => 'Lowongan Kerja - RS Azra',
-            'seoDescription' => 'Temukan lowongan kerja di RS Azra. Pilih kategori yang sesuai dengan pengalaman kerjamu.',
+            'vacancies' => $vacancies,
+            'total' => $total,
+            'shown' => $vacancies->count(),
+            'units' => $units,
+            'unitFilter' => $unitFilter,
+            'typeFilter' => $typeFilter,
+            'q' => $q,
+            'employmentTypes' => EmploymentType::cases(),
+            'bannerTitle' => (string) SiteSetting::get('lowongan_banner_title', 'Lowongan Kerja'),
+            'bannerDescription' => (string) SiteSetting::get('lowongan_banner_description', 'Temukan posisi yang sesuai dengan minat dan keahlian Anda.'),
+            'seoTitle' => $seo->title((string) SiteSetting::get('lowongan_seo_title', 'Lowongan Kerja - RS Azra'), $tokenValues),
+            'seoDescription' => $seo->description((string) SiteSetting::get('lowongan_seo_description', ''), (string) SiteSetting::get('lowongan_banner_description', ''), $tokenValues),
+            'robots' => ($isFiltered || $vacancies->currentPage() > 1) ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
             'canonical' => route('lowongan-kerja.index'),
         ]);
     }
 
     public function lowonganDetail(string $slug): View
     {
+        $vacancy = Vacancy::with('unit')->where('slug', $slug)->firstOrFail();
+        abort_unless(
+            $vacancy->status === VacancyStatus::Published && $vacancy->tenggat_lamaran->gte(now()->startOfDay()),
+            404,
+        );
+
+        $related = Vacancy::with('unit')->publiclyListed()
+            ->where('id', '!=', $vacancy->id)
+            ->where(function ($q) use ($vacancy) {
+                $q->where('unit_id', $vacancy->unit_id)->orWhere('lulusan', $vacancy->lulusan);
+            })
+            ->orderByRaw('COALESCE(published_at, created_at) DESC')
+            ->limit(3)
+            ->get();
+
         return view('career.lowongan-detail', [
-            'slug' => $slug,
             'active' => 'lowongan',
-            'seoTitle' => 'Detail Lowongan - RS Azra',
-            'seoDescription' => 'Detail lowongan kerja di RS Azra.',
+            'slug' => $slug,
+            'vacancy' => $vacancy,
+            'relatedVacancies' => $related,
+            'seoTitle' => $vacancy->seo_title ?: ($vacancy->judul_posisi.' - RS Azra'),
+            'seoDescription' => $vacancy->meta_description ?: str($vacancy->deskripsi_pekerjaan)->stripTags()->squish()->limit(160)->toString(),
             'canonical' => route('lowongan-kerja.show', ['slug' => $slug]),
         ]);
     }
 
-    public function programKami(): View
+    public function programKami(CareerSeo $seo): View
     {
+        $programs = Program::query()->active()->category(ProgramCategory::Program)->ordered()->get();
+
         return view('career.program-kami', [
             'active' => 'program',
-            'seoTitle' => 'Program Kami - RS Azra',
-            'seoDescription' => 'Ikuti kegiatan dan program yang diselenggarakan oleh RS Azra.',
+            'programs' => $programs,
+            'bannerTitle' => (string) SiteSetting::get('program_banner_title', 'Program Kami'),
+            'bannerDescription' => (string) SiteSetting::get('program_banner_description', 'Ikuti kegiatan dan program yang diselenggarakan oleh RS Azra.'),
+            'seoTitle' => (string) SiteSetting::get('program_seo_title', 'Program Kami - RS Azra'),
+            'seoDescription' => (string) SiteSetting::get('program_seo_description', 'Ikuti kegiatan dan program yang diselenggarakan oleh RS Azra.'),
             'canonical' => route('program.index'),
         ]);
     }
 
-    public function pusatBantuan(): View
+    public function pusatBantuan(Request $request): View
     {
+        $q = trim((string) $request->query('q', ''));
+
+        $categories = FaqCategory::query()->active()->ordered()->with(['activeFaqs'])->get();
+        $popularFaqs = Faq::query()->active()->popular()->ordered()->limit(10)->get();
+
+        if ($q !== '') {
+            $escaped = addcslashes($q, '%_\\');
+            $like = '%'.strtolower($escaped).'%';
+            $popularFaqs = Faq::query()->active()
+                ->where(function ($qq) use ($like) {
+                    $qq->whereRaw('LOWER(pertanyaan) LIKE ?', [$like])->orWhereRaw('LOWER(jawaban) LIKE ?', [$like]);
+                })
+                ->ordered()->limit(20)->get();
+        }
+
         return view('career.pusat-bantuan', [
             'active' => 'bantuan',
-            'seoTitle' => 'Pusat Bantuan - RS Azra',
-            'seoDescription' => 'Temukan jawaban atas pertanyaan seputar rekrutmen dan lowongan di RS Azra.',
+            'q' => $q,
+            'categories' => $categories,
+            'popularFaqs' => $popularFaqs,
+            'bannerTitle' => (string) SiteSetting::get('bantuan_banner_title', 'Pusat Bantuan'),
+            'bannerDescription' => (string) SiteSetting::get('bantuan_banner_description', 'Temukan jawaban atas pertanyaan seputar rekrutmen di RS Azra.'),
+            'seoTitle' => (string) SiteSetting::get('bantuan_seo_title', 'Pusat Bantuan - RS Azra'),
+            'seoDescription' => (string) SiteSetting::get('bantuan_seo_description', 'Temukan jawaban atas pertanyaan seputar rekrutmen dan lowongan di RS Azra.'),
             'canonical' => route('bantuan.index'),
         ]);
     }

@@ -44,7 +44,6 @@ class ProgramController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
-        $data['urutan'] = $data['urutan'] ?? 0;
         $data['slug'] = $data['slug'] ?: Str::slug($data['judul']).'-'.Str::lower(Str::random(4));
 
         if ($request->hasFile('gambar')) {
@@ -70,7 +69,6 @@ class ProgramController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
-        $data['urutan'] = $data['urutan'] ?? 0;
         $data['slug'] = $data['slug'] ?: $programAdmin->slug;
 
         if ($request->boolean('hapus_gambar') && $programAdmin->gambar_path) {

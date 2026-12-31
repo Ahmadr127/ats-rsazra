@@ -28,22 +28,18 @@ class LandingContentSeeder extends Seeder
             [
                 'judul' => 'Lingkungan Kerja yang Kolaboratif',
                 'konten' => 'Kami membangun budaya kerja yang saling mendukung, terbuka, dan berorientasi pada pelayanan terbaik bagi pasien.',
-                'urutan' => 1,
             ],
             [
                 'judul' => 'Berkembang Bersama RS Azra',
                 'konten' => 'Kesempatan belajar dan pengembangan karier tersedia untuk membantu Anda tumbuh secara profesional.',
-                'urutan' => 2,
             ],
             [
                 'judul' => 'Berdampak untuk Masyarakat',
                 'konten' => 'Setiap peran di RS Azra berkontribusi langsung pada kualitas layanan kesehatan bagi masyarakat.',
-                'urutan' => 3,
             ],
             [
                 'judul' => 'Fasilitas dan Dukungan Kerja',
                 'konten' => 'Lingkungan kerja yang aman dan suportif untuk mendukung kinerja terbaik Anda.',
-                'urutan' => 4,
             ],
         ];
 
@@ -58,10 +54,10 @@ class LandingContentSeeder extends Seeder
     private function seedPrograms(): void
     {
         $programs = [
-            ['judul' => 'Program Magang', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Kesempatan magang bagi mahasiswa untuk belajar langsung di lingkungan rumah sakit.', 'urutan' => 1],
-            ['judul' => 'Program Rekrutmen', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Proses rekrutmen yang transparan untuk talenta terbaik.', 'urutan' => 2],
-            ['judul' => 'Program Pengembangan', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Pengembangan kompetensi berkelanjutan bagi karyawan.', 'urutan' => 3],
-            ['judul' => 'Program Kesejahteraan', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Dukungan kesejahteraan untuk tim RS Azra.', 'urutan' => 4],
+            ['judul' => 'Program Magang', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Kesempatan magang bagi mahasiswa untuk belajar langsung di lingkungan rumah sakit.'],
+            ['judul' => 'Program Rekrutmen', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Proses rekrutmen yang transparan untuk talenta terbaik.'],
+            ['judul' => 'Program Pengembangan', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Pengembangan kompetensi berkelanjutan bagi karyawan.'],
+            ['judul' => 'Program Kesejahteraan', 'kategori' => ProgramCategory::Program, 'ringkasan' => 'Dukungan kesejahteraan untuk tim RS Azra.'],
         ];
 
         foreach ($programs as $item) {
@@ -77,14 +73,14 @@ class LandingContentSeeder extends Seeder
 
         // Contoh aktivitas/event placeholder (admin bisa ganti gambar/konten)
         foreach ([
-            ['judul' => 'Aktivitas Tim', 'kategori' => ProgramCategory::Activity, 'urutan' => 1],
-            ['judul' => 'Pelatihan Karyawan', 'kategori' => ProgramCategory::Activity, 'urutan' => 2],
-            ['judul' => 'Kegiatan Sosial', 'kategori' => ProgramCategory::Activity, 'urutan' => 3],
-            ['judul' => 'Momen Kebersamaan', 'kategori' => ProgramCategory::Activity, 'urutan' => 4],
-            ['judul' => 'Event RS Azra', 'kategori' => ProgramCategory::Event, 'urutan' => 1],
-            ['judul' => 'Seminar Kesehatan', 'kategori' => ProgramCategory::Event, 'urutan' => 2],
-            ['judul' => 'Hari Kesehatan', 'kategori' => ProgramCategory::Event, 'urutan' => 3],
-            ['judul' => 'Gathering', 'kategori' => ProgramCategory::Event, 'urutan' => 4],
+            ['judul' => 'Aktivitas Tim', 'kategori' => ProgramCategory::Activity],
+            ['judul' => 'Pelatihan Karyawan', 'kategori' => ProgramCategory::Activity],
+            ['judul' => 'Kegiatan Sosial', 'kategori' => ProgramCategory::Activity],
+            ['judul' => 'Momen Kebersamaan', 'kategori' => ProgramCategory::Activity],
+            ['judul' => 'Event RS Azra', 'kategori' => ProgramCategory::Event],
+            ['judul' => 'Seminar Kesehatan', 'kategori' => ProgramCategory::Event],
+            ['judul' => 'Hari Kesehatan', 'kategori' => ProgramCategory::Event],
+            ['judul' => 'Gathering', 'kategori' => ProgramCategory::Event],
         ] as $item) {
             Program::query()->updateOrCreate(
                 ['slug' => Str::slug($item['judul']).'-'.$item['kategori']->value.'-'.$item['urutan']],

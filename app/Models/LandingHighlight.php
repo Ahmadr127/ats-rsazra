@@ -18,7 +18,6 @@ class LandingHighlight extends Model
         'gambar_1_path',
         'gambar_2_path',
         'gambar_3_path',
-        'urutan',
         'is_active',
     ];
 
@@ -26,7 +25,6 @@ class LandingHighlight extends Model
     {
         return [
             'is_active' => 'boolean',
-            'urutan' => 'integer',
         ];
     }
 
@@ -37,6 +35,6 @@ class LandingHighlight extends Model
 
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('urutan')->orderBy('id');
+        return $query->latest('id');
     }
 }

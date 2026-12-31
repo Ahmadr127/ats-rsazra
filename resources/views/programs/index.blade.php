@@ -18,13 +18,13 @@
     <button class="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50">Filter</button>
   </form>
   <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-    <table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider"><tr><th class="px-4 py-3 text-left">Judul</th><th class="px-4 py-3 text-left">Kategori</th><th class="px-4 py-3 text-left">Urutan</th><th class="px-4 py-3 text-left">Aktif</th><th class="px-4 py-3"></th></tr></thead>
+    <table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider"><tr><th class="px-4 py-3 text-left">Judul</th><th class="px-4 py-3 text-left">Kategori</th><th class="px-4 py-3 text-left">Aktif</th><th class="px-4 py-3"></th></tr></thead>
     <tbody class="divide-y divide-gray-100">
       @forelse($programs as $p)
       <tr>
         <td class="px-4 py-3"><div class="font-medium text-gray-900">{{ $p->judul }}</div><div class="text-xs text-gray-400">{{ $p->slug }}</div></td>
         <td class="px-4 py-3 text-gray-600">{{ $p->kategori?->label() ?? $p->kategori }}</td>
-        <td class="px-4 py-3 text-gray-600">{{ $p->urutan }}</td>
+        
         <td class="px-4 py-3">{!! $p->is_active ? '<span class="text-green-700">Ya</span>' : '<span class="text-gray-400">Tidak</span>' !!}</td>
         <td class="px-4 py-3 text-right whitespace-nowrap">
           <a href="{{ route('program-admin.edit',$p) }}" class="text-primary hover:underline mr-3">Edit</a>
@@ -32,7 +32,7 @@
         </td>
       </tr>
       @empty
-      <tr><td colspan="5" class="px-4 py-8 text-center text-sm text-gray-500">Belum ada data.</td></tr>
+      <tr><td colspan="4" class="px-4 py-8 text-center text-sm text-gray-500">Belum ada data.</td></tr>
       @endforelse
     </tbody></table>
   </div>

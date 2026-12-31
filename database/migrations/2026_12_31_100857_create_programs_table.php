@@ -21,11 +21,10 @@ return new class extends Migration
             $table->string('gambar_path')->nullable();
             $table->string('alt_text')->nullable();
             $table->string('link_url')->nullable();
-            $table->unsignedInteger('urutan')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->index(['kategori', 'is_active', 'urutan']);
+            $table->index(['kategori', 'is_active']);
         });
     }
 

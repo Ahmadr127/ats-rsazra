@@ -32,7 +32,6 @@ class FaqCategoryController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
-        $data['urutan'] = $data['urutan'] ?? 0;
         FaqCategory::create($data);
 
         return redirect()->route('faq-category.index')->with('status', 'Kategori FAQ berhasil ditambahkan.');
@@ -49,7 +48,6 @@ class FaqCategoryController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
-        $data['urutan'] = $data['urutan'] ?? 0;
         $faqCategory->update($data);
 
         return redirect()->route('faq-category.index')->with('status', 'Kategori FAQ berhasil diperbarui.');

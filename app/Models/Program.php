@@ -22,7 +22,6 @@ class Program extends Model
         'gambar_path',
         'alt_text',
         'link_url',
-        'urutan',
         'is_active',
     ];
 
@@ -31,7 +30,6 @@ class Program extends Model
         return [
             'kategori' => ProgramCategory::class,
             'is_active' => 'boolean',
-            'urutan' => 'integer',
         ];
     }
 
@@ -42,7 +40,7 @@ class Program extends Model
 
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('urutan')->orderBy('id');
+        return $query->latest('id');
     }
 
     public function scopeCategory(Builder $query, ProgramCategory|string $category): Builder

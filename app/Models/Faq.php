@@ -18,7 +18,6 @@ class Faq extends Model
         'pertanyaan',
         'jawaban',
         'is_popular',
-        'urutan',
         'is_active',
     ];
 
@@ -27,7 +26,6 @@ class Faq extends Model
         return [
             'is_popular' => 'boolean',
             'is_active' => 'boolean',
-            'urutan' => 'integer',
         ];
     }
 
@@ -43,7 +41,7 @@ class Faq extends Model
 
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('urutan')->orderBy('id');
+        return $query->latest('id');
     }
 
     public function scopePopular(Builder $query): Builder

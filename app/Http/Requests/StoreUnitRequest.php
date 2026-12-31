@@ -21,7 +21,6 @@ class StoreUnitRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:255', 'unique:units,nama'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
-            'urutan' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
         ];
     }
@@ -34,7 +33,6 @@ class StoreUnitRequest extends FormRequest
         return [
             'nama' => 'Nama Unit',
             'deskripsi' => 'Deskripsi',
-            'urutan' => 'Urutan',
             'logo' => 'Logo',
         ];
     }

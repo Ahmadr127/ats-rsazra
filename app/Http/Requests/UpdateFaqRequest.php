@@ -19,7 +19,6 @@ class UpdateFaqRequest extends FormRequest
             'pertanyaan' => ['required', 'string', 'max:500'],
             'jawaban' => ['required', 'string', 'max:10000'],
             'is_popular' => ['nullable', 'boolean'],
-            'urutan' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

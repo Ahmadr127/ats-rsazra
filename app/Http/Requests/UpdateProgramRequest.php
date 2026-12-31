@@ -28,7 +28,6 @@ class UpdateProgramRequest extends FormRequest
             'konten' => ['nullable', 'string', 'max:10000'],
             'alt_text' => ['nullable', 'string', 'max:255'],
             'link_url' => ['nullable', 'string', 'max:500'],
-            'urutan' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
             'hapus_gambar' => ['nullable', 'boolean'],

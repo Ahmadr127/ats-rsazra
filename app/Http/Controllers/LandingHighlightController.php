@@ -33,7 +33,6 @@ class LandingHighlightController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
-        $data['urutan'] = $data['urutan'] ?? 0;
 
         foreach ([1, 2, 3] as $i) {
             if ($request->hasFile("gambar_$i")) {
@@ -58,7 +57,6 @@ class LandingHighlightController extends Controller
     {
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
-        $data['urutan'] = $data['urutan'] ?? 0;
 
         foreach ([1, 2, 3] as $i) {
             $field = "gambar_{$i}_path";

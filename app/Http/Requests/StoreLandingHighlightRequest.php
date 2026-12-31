@@ -17,7 +17,6 @@ class StoreLandingHighlightRequest extends FormRequest
         return [
             'judul' => ['required', 'string', 'max:255'],
             'konten' => ['required', 'string', 'max:5000'],
-            'urutan' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
             'gambar_1' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'gambar_2' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

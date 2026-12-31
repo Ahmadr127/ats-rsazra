@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::table('units', function (Blueprint $table) {
             $table->string('logo_path')->nullable()->after('nama');
             $table->text('deskripsi')->nullable()->after('logo_path');
-            $table->unsignedInteger('urutan')->default(0)->after('deskripsi');
         });
     }
 
@@ -24,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('units', function (Blueprint $table) {
-            $table->dropColumn(['logo_path', 'deskripsi', 'urutan']);
+            $table->dropColumn(['logo_path', 'deskripsi']);
         });
     }
 };

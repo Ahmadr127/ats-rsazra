@@ -18,11 +18,10 @@ return new class extends Migration
             $table->string('gambar_1_path')->nullable();
             $table->string('gambar_2_path')->nullable();
             $table->string('gambar_3_path')->nullable();
-            $table->unsignedInteger('urutan')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->index(['is_active', 'urutan']);
+            $table->index(['is_active']);
         });
     }
 

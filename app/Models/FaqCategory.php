@@ -15,7 +15,6 @@ class FaqCategory extends Model
 
     protected $fillable = [
         'nama',
-        'urutan',
         'is_active',
     ];
 
@@ -23,7 +22,6 @@ class FaqCategory extends Model
     {
         return [
             'is_active' => 'boolean',
-            'urutan' => 'integer',
         ];
     }
 
@@ -44,6 +42,6 @@ class FaqCategory extends Model
 
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('urutan')->orderBy('id');
+        return $query->orderBy('nama')->orderBy('id');
     }
 }

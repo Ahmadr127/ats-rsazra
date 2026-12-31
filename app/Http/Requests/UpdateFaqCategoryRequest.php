@@ -16,7 +16,6 @@ class UpdateFaqCategoryRequest extends FormRequest
     {
         return [
             'nama' => ['required', 'string', 'max:255'],
-            'urutan' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }
