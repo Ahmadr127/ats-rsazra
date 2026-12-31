@@ -33,7 +33,7 @@
     @endif
     @if ($application->onboardingResult?->tanggal_bergabung)
         <p class="mt-1 text-xs text-gray-500">
-            Tanggal bergabung: {{ $application->onboardingResult->tanggal_bergabung->format('d M Y') }}
+            Tanggal &amp; jam bergabung: {{ $application->onboardingResult->tanggal_bergabung->translatedFormat('d M Y, H:i') }}
         </p>
     @endif
 </div>
@@ -51,13 +51,13 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                     <label class="block text-[10px] font-medium text-gray-700 uppercase tracking-wide mb-1">
-                        Tanggal Bergabung <span class="text-red-500">*</span>
+                        Tanggal &amp; Jam Bergabung <span class="text-red-500">*</span>
                     </label>
                     <input
-                        type="date"
+                        type="datetime-local"
                         name="tanggal_bergabung"
-                        value="{{ old('tanggal_bergabung', $application->onboardingResult?->tanggal_bergabung?->format('Y-m-d')) }}"
-                        min="{{ now()->toDateString() }}"
+                        value="{{ old('tanggal_bergabung', $application->onboardingResult?->tanggal_bergabung?->format('Y-m-d\TH:i')) }}"
+                        min="{{ now()->format('Y-m-d\TH:i') }}"
                         class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40"
                     >
                     @error('tanggal_bergabung')
@@ -113,7 +113,7 @@
             </span>
             @if ($application->onboardingResult?->tanggal_bergabung)
                 <p class="mt-2 text-sm text-gray-600">
-                    Tanggal bergabung: {{ $application->onboardingResult->tanggal_bergabung->format('d M Y') }}
+                    Tanggal &amp; jam bergabung: {{ $application->onboardingResult->tanggal_bergabung->translatedFormat('d M Y, H:i') }}
                 </p>
             @endif
             <p class="mt-1 text-xs text-gray-400">Kandidat telah berhasil direkrut.</p>

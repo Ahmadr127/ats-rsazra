@@ -1241,7 +1241,7 @@ class InterviewManagementTest extends TestCase
             ['keputusan' => 'lulus', 'catatan' => 'Catatan revisi.', 'ratings' => $ratings]
         );
 
-        $response->assertRedirect(route('lowongan.pipeline.show', [$vacancy, $application]));
+        $response->assertRedirect(route('lowongan.pipeline', $vacancy));
         $response->assertSessionHasNoErrors();
 
         $this->assertSame(1, InterviewResult::where('application_stage_id', $userStage->id)->count());

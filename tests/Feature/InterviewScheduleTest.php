@@ -129,7 +129,10 @@ class InterviewScheduleTest extends TestCase
         $this->assertEquals('Ruang Meeting Lt. 3', $stage->lokasi);
         $this->assertEquals($interviewer->id, $stage->interviewer_id);
 
-        Mail::assertQueued(TemplatedMail::class, 1);
+        // Candidate invitation + PIC template email.
+        Mail::assertQueued(TemplatedMail::class, 2);
+        Mail::assertQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'wawancara_dijadwalkan_pic'
+            && collect($mail->to)->contains('address', $interviewer->email));
         Notification::assertSentTo($interviewer, WawancaraDijadwalkan::class);
     }
 
@@ -499,7 +502,8 @@ class InterviewScheduleTest extends TestCase
         $stage = $application->stages()->where('key', 'wawancara_user')->first();
         $this->assertEquals('Ruang Baru', $stage->lokasi);
 
-        Mail::assertQueued(TemplatedMail::class, 1);
+        // Candidate invitation + PIC template email.
+        Mail::assertQueued(TemplatedMail::class, 2);
         Notification::assertSentTo($interviewer, WawancaraDijadwalkan::class);
     }
 
@@ -513,7 +517,7 @@ class InterviewScheduleTest extends TestCase
         $unit = Unit::factory()->create();
         $admin = User::factory()->hrAdmin()->create();
         $oldInterviewer = $this->makeUnitHead($unit);
-        $newInterviewer = $this->makeEmployee($unit);
+        $newInterviewer = $this->makeUnitHead($unit);
 
         $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
         $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
@@ -538,7 +542,12 @@ class InterviewScheduleTest extends TestCase
 
         $response->assertRedirect(route('lowongan.pipeline', $vacancy));
 
-        Mail::assertNothingQueued();
+        // Only the new interviewer receives the PIC email; the candidate
+        // invitation is not re-sent when only the interviewer changes.
+        Mail::assertQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'wawancara_dijadwalkan_pic'
+            && collect($mail->to)->contains('address', $newInterviewer->email));
+        Mail::assertNotQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'wawancara_dijadwalkan'
+            && collect($mail->to)->contains('address', $application->candidate->email));
         Notification::assertSentTo($newInterviewer, WawancaraDijadwalkan::class);
         Notification::assertNotSentTo($oldInterviewer, WawancaraDijadwalkan::class);
     }
@@ -623,5 +632,129 @@ class InterviewScheduleTest extends TestCase
 
         $response->assertSessionHasErrors('jadwal');
         Mail::assertNothingQueued();
+    }
+
+    public function test_interviewer_without_schedule_notification_permission_is_not_notified(): void
+    {
+        Notification::fake();
+        Mail::fake();
+        $this->seedStages();
+        $this->seedEmailTemplates();
+
+        $unit = Unit::factory()->create();
+        $admin = User::factory()->hrAdmin()->create();
+        // Employee role can be assigned as wawancara user interviewer but does
+        // not hold notification.interview-schedule-user by default.
+        $interviewer = $this->makeEmployee($unit);
+
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
+
+        $this->actingAs($admin)->post(
+            route('lowongan.wawancara.jadwal', [$vacancy, $application]),
+            [
+                'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
+                'lokasi' => 'Ruang Meeting',
+                'interviewer_id' => $interviewer->id,
+            ]
+        );
+
+        Notification::assertNotSentTo($interviewer, WawancaraDijadwalkan::class);
+    }
+
+    public function test_manager_interview_schedule_notifies_director_and_manager_not_unit_head(): void
+    {
+        Notification::fake();
+        Mail::fake();
+        $this->seedStages();
+        $this->seedEmailTemplates();
+
+        $unit = Unit::factory()->create();
+        $admin = User::factory()->hrAdmin()->create();
+        $manager = User::factory()->withRole(Role::HrManager)->create(['is_active' => true]);
+        $director = User::factory()->withRole(Role::Director)->create(['is_active' => true]);
+        $unitHead = $this->makeUnitHead($unit);
+
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_manajer_hr', 'wawancara_manajer_hr', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_manajer_hr');
+
+        $this->actingAs($admin)->post(
+            route('lowongan.wawancara.jadwal', [$vacancy, $application]),
+            [
+                'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
+                'lokasi' => 'Ruang Meeting',
+            ]
+        );
+
+        // notification.interview-schedule-managerhr is not manager-only:
+        // the director holds it by default and is notified too, while the
+        // unit head (no such permission) is not.
+        Notification::assertSentTo($manager, WawancaraDijadwalkan::class);
+        Notification::assertSentTo($director, WawancaraDijadwalkan::class);
+        Notification::assertNotSentTo($unitHead, WawancaraDijadwalkan::class);
+    }
+
+    public function test_wawancara_schedule_sends_pic_email_via_db_template(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        $this->seedStages();
+        $this->seedEmailTemplates();
+
+        $unit = Unit::factory()->create();
+        $admin = User::factory()->hrAdmin()->create();
+        $interviewer = $this->makeUnitHead($unit);
+
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'penjadwalan_wawancara_user', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'penjadwalan_wawancara_user');
+
+        $this->actingAs($admin)->post(
+            route('lowongan.wawancara.jadwal', [$vacancy, $application]),
+            [
+                'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
+                'lokasi' => 'Ruang Meeting',
+                'interviewer_id' => $interviewer->id,
+            ]
+        );
+
+        // Database notification stays database-only; the PIC email goes
+        // through the editable DB template dispatched above.
+        $stage = $application->stages()->where('key', 'wawancara_user')->firstOrFail();
+        $this->assertSame(['database'], (new WawancaraDijadwalkan($application, $stage))->via($interviewer));
+
+        Mail::assertQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'wawancara_dijadwalkan_pic'
+            && collect($mail->to)->contains('address', $interviewer->email)
+            && str_contains($mail->body, 'Jadwal wawancara kandidat berikut telah diinput:'));
+    }
+
+    public function test_hari_h_reminder_sent_to_scheduled_interviewer(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        $this->seedStages();
+        $this->seedEmailTemplates();
+
+        $unit = Unit::factory()->create();
+        $interviewer = $this->makeUnitHead($unit);
+
+        $vacancy = $this->createVacancyWithStages(['lamaran', 'wawancara_user', 'onboarding'], $unit);
+        $application = $this->makeApplicationAtStage($vacancy, 'wawancara_user');
+        $application->stages()->where('key', 'wawancara_user')->update([
+            'jadwal' => now(),
+            'lokasi' => 'Ruang Meeting',
+            'interviewer_id' => $interviewer->id,
+        ]);
+
+        $this->artisan('notifikasi:pengingat-wawancara-hari-ini')->assertSuccessful();
+
+        Notification::assertSentTo(
+            $interviewer,
+            WawancaraDijadwalkan::class,
+            fn (WawancaraDijadwalkan $notification) => $notification->pengingatHariH === true
+        );
+
+        Mail::assertQueued(TemplatedMail::class, fn (TemplatedMail $mail) => $mail->key === 'pengingat_hari_h_wawancara'
+            && collect($mail->to)->contains('address', $interviewer->email)
+            && str_contains($mail->body, 'dilaksanakan hari ini:'));
     }
 }

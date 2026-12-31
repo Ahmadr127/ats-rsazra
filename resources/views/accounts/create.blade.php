@@ -90,7 +90,7 @@
                                 type="password"
                                 id="password"
                                 name="password"
-                                placeholder="Minimal 8 karakter"
+                                placeholder="Kata sandi"
                                 class="w-full px-2.5 py-1.5 text-xs border rounded bg-white focus-ring @error('password') border-red-400 @else border-gray-200 @enderror"
                             >
                             @error('password')

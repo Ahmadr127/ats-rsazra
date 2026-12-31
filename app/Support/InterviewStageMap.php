@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\ApplicationStage;
 use App\Models\User;
+use Illuminate\Support\Collection;
 
 /**
  * Single place that maps interview stage keys to decide/schedule permissions.
@@ -82,6 +84,48 @@ final class InterviewStageMap
     public static function isScheduleStage(string $stageKey): bool
     {
         return in_array($stageKey, self::scheduleKeys(), true);
+    }
+
+    public static function scheduleNotificationPermissionForStage(string $stageKey): ?string
+    {
+        return match ($stageKey) {
+            self::USER => Permissions::NOTIFICATION_INTERVIEW_SCHEDULE_USER,
+            self::MANAGER => Permissions::NOTIFICATION_INTERVIEW_SCHEDULE_MANAGERHR,
+            self::DIRECTOR => Permissions::NOTIFICATION_INTERVIEW_SCHEDULE_DIRECTOR,
+            default => null,
+        };
+    }
+
+    /**
+     * Recipients of interview-schedule notifications for a stage, gated
+     * solely by that stage's notification permission:
+     * - wawancara user: only the assigned interviewer holding it;
+     * - manajer HR / direktur: every active user holding it. The manager-HR
+     *   permission is deliberately not manager-role-only (directors hold it
+     *   by default, and the RBAC matrix may grant it to any role), so no
+     *   decide-permission intersection is applied.
+     *
+     * @return Collection<int, User>
+     */
+    public static function scheduleNotificationRecipients(ApplicationStage $stage): Collection
+    {
+        $notificationPermission = self::scheduleNotificationPermissionForStage($stage->key);
+
+        if (! $notificationPermission) {
+            return new Collection;
+        }
+
+        if ($stage->key === self::USER) {
+            $interviewer = $stage->interviewer_id
+                ? User::query()->where('is_active', true)->find($stage->interviewer_id)
+                : null;
+
+            return $interviewer && $interviewer->hasPermission($notificationPermission)
+                ? new Collection([$interviewer])
+                : new Collection;
+        }
+
+        return User::withPermission($notificationPermission);
     }
 
     /**

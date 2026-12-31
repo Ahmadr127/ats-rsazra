@@ -50,13 +50,25 @@ class EmailTemplateSeeder extends Seeder
                 'key' => 'siko_test_tersedia',
                 'deskripsi' => 'Dikirim ke kandidat saat Admin HR mengirim link Psikotes',
                 'subjek' => 'Psikotes — {judul_lowongan}',
-                'isi' => "Yth. {nama_kandidat},\n\nPsikotes untuk posisi {judul_lowongan} di RS Azra telah tersedia.\n\nSilakan kerjakan tes melalui tautan berikut:\n\nLink 1:\n{link_1}\n\nLink 2:\n{link_2}\n\nCatatan dari HR:\n{catatan}\n\nSetelah selesai, unggah bukti hasil tes untuk masing-masing link melalui halaman berikut:\n{link_upload}\n\nAnda dapat mengunggah 1–5 gambar bukti per link (JPG, JPEG, PNG, atau WEBP) dengan ukuran maksimal 5 MB per gambar. Setelah kedua bukti dikirim, proses seleksi akan dilanjutkan secara otomatis.\n\nSalam,\nTim HR RS Azra",
+                'isi' => "Yth. {nama_kandidat},\n\nPsikotes untuk posisi {judul_lowongan} di RS Azra telah tersedia.\n\nSilakan kerjakan tes melalui tautan berikut:\n\nLink 1:\n{link_1}\n\nLink 2:\n{link_2}\n\nCatatan dari HR:\n{catatan}\n\nSetelah selesai, unggah bukti hasil tes untuk masing-masing link melalui halaman berikut:\n{link_upload}\n\nAnda dapat mengunggah 1–5 gambar bukti per link (JPG, JPEG, PNG, atau WEBP) dengan ukuran maksimal 5 MB per gambar. Setelah kedua bukti dikirim, proses seleksi akan dilanjutkan secara otomatis.\n\nJika tersedia, panduan contoh gambar bukti yang benar terlampir pada email ini. Pastikan bukti yang diunggah terbaca jelas, menampilkan nama Anda, dan memperlihatkan hasil akhir tes.\n\nSalam,\nTim HR RS Azra",
             ],
             [
                 'key' => 'wawancara_dijadwalkan',
                 'deskripsi' => 'Dikirim ke kandidat saat wawancara dijadwalkan',
                 'subjek' => 'Undangan Wawancara — {judul_lowongan}',
-                'isi' => "Yth. {nama_kandidat},\n\nAnda diundang untuk mengikuti wawancara untuk posisi {judul_lowongan} di RS Azra.\n\nDetail wawancara:\nTanggal & Waktu: {tanggal_interview}\nLokasi: {lokasi_interview}\n\nMohon hadir tepat waktu. Jika ada kendala, segera hubungi tim HR kami.\n\nSalam,\nTim HR RS Azra",
+                'isi' => "Yth. {nama_kandidat},\n\nAnda diundang untuk mengikuti wawancara untuk posisi {judul_lowongan} di RS Azra.\n\nDetail wawancara:\nTanggal & Waktu: {tanggal_interview}\nLokasi: {lokasi_interview}\n\nBerkas lamaran wajib (surat lamaran, CV, ijazah, transkrip nilai, foto terbaru, KTP, KK, NPWP) dan berkas lain yang berhubungan dengan posisi yang dilamar, seperti STR, sertifikat, surat keterangan selesai bekerja (jika ada).\n\nCatatan: Setibanya di RS Azra, mohon menunggu di lobi dan melakukan konfirmasi kepada petugas customer service bahwa Saudara/i merupakan calon pegawai yang akan mengikuti wawancara.\n\nDemikian kami sampaikan. Atas perhatian dan kerja sama Saudara/i kami ucapkan terima kasih.\n\nHormat kami,\nSodik (0897 2917 830) - HR Recruitment\nRumah Sakit Azra",
+            ],
+            [
+                'key' => 'wawancara_dijadwalkan_pic',
+                'deskripsi' => 'Dikirim ke PIC wawancara (pemegang permission notif jadwal wawancara) saat jadwal wawancara diinput atau diubah',
+                'subjek' => 'Jadwal Wawancara — {judul_lowongan}',
+                'isi' => "Yth. {nama_penerima},\n\nJadwal wawancara kandidat berikut telah diinput:\n\nKandidat: {nama_kandidat}\nLowongan: {judul_lowongan}\nTanggal & Waktu: {tanggal_interview}\nLokasi: {lokasi_interview}\n\nLihat detail pipeline kandidat:\n{link_pipeline}\n\nSalam,\nTim HR RS Azra",
+            ],
+            [
+                'key' => 'pengingat_hari_h_wawancara',
+                'deskripsi' => 'Dikirim ke PIC wawancara pada hari-H pelaksanaan wawancara',
+                'subjek' => 'Pengingat Hari-H Wawancara — {judul_lowongan}',
+                'isi' => "Yth. {nama_penerima},\n\nPengingat bahwa wawancara kandidat berikut dilaksanakan hari ini:\n\nKandidat: {nama_kandidat}\nLowongan: {judul_lowongan}\nTanggal & Waktu: {tanggal_interview}\nLokasi: {lokasi_interview}\n\nLihat detail pipeline kandidat:\n{link_pipeline}\n\nSalam,\nTim HR RS Azra",
             ],
             [
                 'key' => 'kandidat_ditolak',
@@ -84,7 +96,7 @@ class EmailTemplateSeeder extends Seeder
             ],
             [
                 'key' => 'progress_rekrutmen',
-                'deskripsi' => 'Dikirim ke Kepala Unit (pemegang permission notification.recruitment-progress) saat ada pembaruan tahap kandidat di unitnya',
+                'deskripsi' => 'Dikirim ke pemegang permission notifikasi khusus (notification.screening-user / notification.onboarding) di unit kandidat saat kandidat masuk tahap skrining CV user atau onboarding',
                 'subjek' => 'Progress Rekrutmen — {judul_lowongan}',
                 'isi' => "Yth. {nama_penerima},\n\nBerikut pembaruan progress rekrutmen di unit {nama_unit}:\n\nKandidat: {nama_kandidat}\nLowongan: {judul_lowongan}\nTahap: {tahap}\nStatus: {status_progress}\n\nLihat detail pipeline kandidat:\n{link_pipeline}\n\nSalam,\nTim HR RS Azra",
             ],
@@ -111,7 +123,7 @@ class EmailTemplateSeeder extends Seeder
         foreach ($templates as $template) {
             $key = $template['key'];
             unset($template['key']);
-            EmailTemplate::unguarded(fn () => EmailTemplate::firstOrCreate(['key' => $key], ['key' => $key, ...$template]));
+            EmailTemplate::unguarded(fn () => EmailTemplate::updateOrCreate(['key' => $key], $template));
         }
     }
 }

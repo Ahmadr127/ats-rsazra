@@ -322,6 +322,12 @@ class CompetencyTestEngineTest extends TestCase
         $response = $this->get(route('tes.show', $submission->token));
 
         $response->assertOk();
+        // Anti copy-paste protection from the test layout must be rendered.
+        $response->assertSee('user-select: none', false);
+        $response->assertSee("addEventListener('copy'", false);
+        $response->assertSee("addEventListener('paste'", false);
+        $response->assertSee("addEventListener('contextmenu'", false);
+        $response->assertSee("addEventListener('keydown'", false);
         $this->assertDatabaseHas('test_submissions', ['id' => $submission->id, 'started_at' => now()->format('Y-m-d H:i:s')]);
     }
 

@@ -68,7 +68,8 @@ class CvScreeningController extends Controller
             'reserved' => 'ditangguhkan',
         };
 
-        return back()
+        return redirect()
+            ->route('lowongan.pipeline', $lowongan)
             ->with('success', "Kandidat berhasil {$label}.");
     }
 }

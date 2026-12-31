@@ -26,7 +26,7 @@ class StoreAccountRequest extends FormRequest
             ],
             'username' => ['required', 'string', 'max:50', 'unique:users,username'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed'],
             'role_id' => ['required', 'integer', Rule::exists('roles', 'id')],
         ];
     }

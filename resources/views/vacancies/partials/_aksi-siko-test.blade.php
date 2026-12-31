@@ -34,7 +34,7 @@
         </div>
 
         @if ($canEdit)
-            <form method="POST" action="{{ route('lowongan.lamaran.siko-test.kirim', [$lowongan, $application]) }}" class="space-y-3">
+            <form method="POST" action="{{ route('lowongan.lamaran.siko-test.kirim', [$lowongan, $application]) }}" enctype="multipart/form-data" class="space-y-3">
                 @csrf
 
                 <div>
@@ -84,6 +84,29 @@
                     @error('catatan')
                         <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>
                     @enderror
+                </div>
+
+                <div>
+                    <label for="panduan-siko" class="block text-[10px] font-medium text-gray-400 uppercase tracking-wide mb-1">Gambar Panduan Bukti <span class="normal-case text-gray-400">(opsional)</span></label>
+                    <input
+                        id="panduan-siko"
+                        type="file"
+                        name="panduan"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="w-full px-3 py-2 text-xs border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 {{ $errors->has('panduan') ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white' }}"
+                    >
+                    <p class="mt-1 text-[10px] text-gray-400">Contoh gambar bukti yang benar. Akan ditampilkan ke kandidat dan dilampirkan ke email. JPG, PNG, atau WEBP, maks. 5 MB.</p>
+                    @error('panduan')
+                        <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>
+                    @enderror
+                    @if ($submission?->panduan_path)
+                        <div class="mt-2">
+                            <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wide mb-1">Panduan Saat Ini</p>
+                            <a href="{{ $submission->panduanUrl() }}" target="_blank" rel="noopener noreferrer" class="inline-block overflow-hidden rounded-lg border border-gray-200">
+                                <img src="{{ $submission->panduanUrl() }}" alt="Gambar panduan bukti psikotes" class="h-24 w-auto object-contain bg-gray-50">
+                            </a>
+                        </div>
+                    @endif
                 </div>
 
                 @error('email')
@@ -152,6 +175,16 @@
                 <div class="flex gap-3 py-2">
                     <dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Dikirim</dt>
                     <dd class="text-xs text-gray-800">{{ $sentAt?->translatedFormat('d M Y, H:i') ?? '—' }}</dd>
+                </div>
+                <div class="flex gap-3 py-2">
+                    <dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Gambar Panduan</dt>
+                    <dd class="text-xs text-gray-800">
+                        @if ($submission->panduan_path)
+                            <a href="{{ $submission->panduanUrl() }}" target="_blank" rel="noopener noreferrer" class="text-primary hover:text-primary-dark underline underline-offset-2">Lihat gambar panduan</a>
+                        @else
+                            <span class="text-gray-400">—</span>
+                        @endif
+                    </dd>
                 </div>
                 <div class="flex gap-3 py-2">
                     <dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Status Bukti</dt>

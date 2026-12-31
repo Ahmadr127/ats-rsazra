@@ -34,7 +34,7 @@ class UpdateAccountRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($this->route('user')),
             ],
             'role_id' => ['required', 'integer', Rule::exists('roles', 'id')],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'string', 'confirmed'],
         ];
     }
 

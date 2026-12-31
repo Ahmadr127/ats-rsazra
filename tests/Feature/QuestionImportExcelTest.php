@@ -36,14 +36,15 @@ class QuestionImportExcelTest extends TestCase
     /**
      * @param  array<int, array<int, string|int>>  $rows
      */
-    private function makeExcel(array $rows, string $filename = 'soal.xlsx'): UploadedFile
+    private function makeExcel(array $rows, string $filename = 'soal.xlsx', ?array $headings = null): UploadedFile
     {
-        $export = new class($rows) implements FromArray, WithHeadings
+        $export = new class($rows, $headings ?? QuestionImportTemplateExport::HEADINGS) implements FromArray, WithHeadings
         {
             /**
              * @param  array<int, array<int, string|int>>  $rows
+             * @param  array<int, string>  $headings
              */
-            public function __construct(private readonly array $rows) {}
+            public function __construct(private readonly array $rows, private readonly array $headings) {}
 
             public function array(): array
             {
@@ -55,7 +56,7 @@ class QuestionImportExcelTest extends TestCase
              */
             public function headings(): array
             {
-                return QuestionImportTemplateExport::HEADINGS;
+                return $this->headings;
             }
         };
 
@@ -255,6 +256,48 @@ class QuestionImportExcelTest extends TestCase
         $this->actingAs($this->hrAdmin())->get(route('template-bank-soal.create'))
             ->assertOk()
             ->assertSee('Soal dua opsi?');
+    }
+
+    public function test_mc_with_more_than_four_options_is_accepted_dynamically(): void
+    {
+        $headings = ['Tipe', 'Pertanyaan', 'Poin', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Opsi E', 'Opsi F', 'Kunci Jawaban'];
+        $rows = [
+            ['Pilihan Ganda', 'Soal lima opsi?', 5, 'A', 'B', 'C', 'D', 'E benar', '', 'E'],
+            ['Pilihan Ganda', 'Soal enam opsi?', 5, 'A', 'B', 'C', 'D', 'E', 'F benar', 'F'],
+        ];
+
+        $response = $this->actingAs($this->hrAdmin())->post(route('template-bank-soal.import.parse'), [
+            'nama' => 'Tes Opsi Dinamis',
+            'file' => $this->makeExcel($rows, 'soal-dinamis.xlsx', $headings),
+        ]);
+
+        $response->assertRedirect(route('template-bank-soal.create'));
+        $response->assertSessionHas('question_import', function (array $data): bool {
+            return count($data['questions']) === 2
+                && $data['questions'][0]['correct_option'] === 4
+                && count($data['questions'][0]['options']) === 6
+                && $data['questions'][1]['correct_option'] === 5;
+        });
+
+        $this->actingAs($this->hrAdmin())->get(route('template-bank-soal.create'))
+            ->assertOk()
+            ->assertSee('Soal lima opsi?')
+            ->assertSee('E benar')
+            ->assertSee('F benar');
+    }
+
+    public function test_key_beyond_available_option_columns_is_rejected_with_dynamic_letters(): void
+    {
+        $headings = ['Tipe', 'Pertanyaan', 'Poin', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Opsi E', 'Kunci Jawaban'];
+        $rows = [['Pilihan Ganda', 'Kunci di luar kolom?', 5, 'A', 'B', 'C', 'D', 'E', 'F']];
+
+        $this->actingAs($this->hrAdmin())->post(route('template-bank-soal.import.parse'), [
+            'file' => $this->makeExcel($rows, 'soal-kunci-lebih.xlsx', $headings),
+        ])->assertRedirect(route('template-bank-soal.create'));
+
+        $this->actingAs($this->hrAdmin())->get(route('template-bank-soal.create'))
+            ->assertOk()
+            ->assertSee('Kunci Jawaban harus A, B, C, D, atau E.');
     }
 
     public function test_mc_with_single_option_is_rejected(): void

@@ -315,15 +315,56 @@
                 <div class="py-3 text-xs text-gray-400">Belum ada surat penawaran dikirim.</div>
             @else
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Posisi Ditawarkan</dt><dd class="text-xs text-gray-800">{{ $offer->jabatan_ditawarkan }}</dd></div>
-                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Gaji</dt><dd class="text-xs text-gray-800">Rp {{ number_format((float) $offer->gaji, 0, ',', '.') }}</dd></div>
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Gaji</dt><dd class="text-xs text-gray-800">{{ $offer->gaji ? (is_numeric($offer->gaji) ? 'Rp '.number_format((float) $offer->gaji, 0, ',', '.') : $offer->gaji) : '—' }}</dd></div>
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Mulai Kerja</dt><dd class="text-xs text-gray-800">{{ $offer->tanggal_mulai?->translatedFormat('d M Y') ?? '—' }}</dd></div>
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Catatan</dt><dd class="text-xs text-gray-800">{{ $offer->catatan ?: '—' }}</dd></div>
+                <div class="flex gap-3 py-2">
+                    <dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Surat Penawaran</dt>
+                    <dd class="text-xs">
+                        @if ($offer->suratUrl())
+                            <a href="{{ $offer->suratUrl() }}" target="_blank" rel="noopener" class="text-primary hover:text-primary-dark underline underline-offset-2">Lihat surat penawaran</a>
+                        @else
+                            <span class="text-gray-400">—</span>
+                        @endif
+                    </dd>
+                </div>
+                <div class="flex gap-3 py-2">
+                    <dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Surat Bertanda Tangan</dt>
+                    <dd class="text-xs">
+                        @if ($offer->suratTtdUrl())
+                            <a href="{{ $offer->suratTtdUrl() }}" target="_blank" rel="noopener" class="text-primary hover:text-primary-dark underline underline-offset-2">Lihat surat bertanda tangan</a>
+                        @elseif ($offer->status->value === 'accepted')
+                            <span class="text-amber-600">Belum diunggah kandidat</span>
+                        @else
+                            <span class="text-gray-400">—</span>
+                        @endif
+                    </dd>
+                </div>
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Dikirim</dt><dd class="text-xs text-gray-800">{{ $fmt($offer->sent_at) }}</dd></div>
-                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Status</dt><dd class="text-xs font-medium text-gray-800">{{ $offer->status->label() }}</dd></div>
+                <div class="flex gap-3 py-2">
+                    <dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Jawaban Pelamar</dt>
+                    <dd>
+                        @php
+                            $offerBadge = match ($offer->status->value) {
+                                'pending' => 'bg-amber-100 text-amber-800',
+                                'accepted' => 'bg-green-100 text-green-700',
+                                'rejected' => 'bg-red-100 text-red-600',
+                                default => 'bg-gray-100 text-gray-500',
+                            };
+                            $answerLabel = match ($offer->status->value) {
+                                'pending' => 'Belum menjawab',
+                                'accepted' => 'Setuju / Menerima',
+                                'rejected' => 'Tidak setuju / Menolak',
+                                default => $offer->status->label(),
+                            };
+                        @endphp
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium {{ $offerBadge }}">{{ $answerLabel }}</span>
+                    </dd>
+                </div>
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Direspon</dt><dd class="text-xs text-gray-800">{{ $fmt($offer->responded_at) }}</dd></div>
                 @if ($offer->rejection_reason)
-                    <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Alasan Ditolak</dt><dd class="text-xs text-gray-800">{{ $offer->rejection_reason }}</dd></div>
+                    <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Alasan Penolakan</dt><dd class="text-xs text-red-600">{{ $offer->rejection_reason }}</dd></div>
                 @endif
-                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Catatan</dt><dd class="text-xs text-gray-800">{{ $offer->catatan ?: '—' }}</dd></div>
             @endif
         @endif
 
@@ -357,7 +398,7 @@
             @if (! $onboarding)
                 <div class="py-3 text-xs text-gray-400">Undangan onboarding belum dikirim.</div>
             @else
-                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Tanggal Bergabung</dt><dd class="text-xs text-gray-800">{{ $onboarding->tanggal_bergabung?->translatedFormat('d M Y') ?? '—' }}</dd></div>
+                <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Tanggal Bergabung</dt><dd class="text-xs text-gray-800">{{ $onboarding->tanggal_bergabung?->translatedFormat('d M Y, H:i') ?? '—' }}</dd></div>
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Undangan Dikirim</dt><dd class="text-xs text-gray-800">{{ $fmt($onboarding->sent_at) }}</dd></div>
                 <div class="flex gap-3 py-2"><dt class="w-32 shrink-0 text-[10px] font-medium text-gray-400 uppercase tracking-wide pt-0.5">Catatan</dt><dd class="text-xs text-gray-800">{{ $onboarding->catatan ?: '—' }}</dd></div>
             @endif

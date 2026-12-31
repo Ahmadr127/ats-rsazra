@@ -24,6 +24,10 @@ class TemplatedMail extends Mailable implements ShouldQueue
     public array $attachmentPayloads;
 
     /**
+     * Attachment disk "public_path" resolves the path against the web
+     * root (public/), for static assets that must ship with the codebase;
+     * any other disk name is a Laravel filesystem disk (e.g. "public").
+     *
      * @param  array<int, array{disk?: string, path: string, name?: string|null, mime?: string|null}>  $attachments
      */
     public function __construct(string $emailSubject, string $body, string $key, array $attachments = [])
@@ -56,7 +60,9 @@ class TemplatedMail extends Mailable implements ShouldQueue
     public function attachments(): array
     {
         return array_map(function (array $attachment): Attachment {
-            $file = Attachment::fromStorageDisk($attachment['disk'], $attachment['path']);
+            $file = $attachment['disk'] === 'public_path'
+                ? Attachment::fromPath(public_path($attachment['path']))
+                : Attachment::fromStorageDisk($attachment['disk'], $attachment['path']);
 
             if ($attachment['name']) {
                 $file = $file->as($attachment['name']);
