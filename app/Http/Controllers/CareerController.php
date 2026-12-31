@@ -14,6 +14,7 @@ use App\Models\Unit;
 use App\Models\Vacancy;
 use App\Services\CareerSeo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class CareerController extends Controller
@@ -44,9 +45,9 @@ class CareerController extends Controller
             $tokenValues,
         );
 
-        $highlights = LandingHighlight::query()->active()->ordered()->get();
-        $activities = Program::query()->active()->category(ProgramCategory::Activity)->ordered()->limit(8)->get();
-        $events = Program::query()->active()->category(ProgramCategory::Event)->ordered()->limit(8)->get();
+        $highlights = Schema::hasTable('landing_highlights') ? LandingHighlight::query()->active()->ordered()->get() : collect();
+        $activities = Schema::hasTable('programs') ? Program::query()->active()->category(ProgramCategory::Activity)->ordered()->limit(8)->get() : collect();
+        $events = Schema::hasTable('programs') ? Program::query()->active()->category(ProgramCategory::Event)->ordered()->limit(8)->get() : collect();
 
         return view('career.landing', [
             'active' => 'home',
@@ -152,7 +153,9 @@ class CareerController extends Controller
 
     public function programKami(CareerSeo $seo): View
     {
-        $programs = Program::query()->active()->category(ProgramCategory::Program)->ordered()->get();
+        $programs = Schema::hasTable('programs')
+            ? Program::query()->active()->category(ProgramCategory::Program)->ordered()->get()
+            : collect();
 
         return view('career.program-kami', [
             'active' => 'program',
@@ -169,10 +172,14 @@ class CareerController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
 
-        $categories = FaqCategory::query()->active()->ordered()->with(['activeFaqs'])->get();
-        $popularFaqs = Faq::query()->active()->popular()->ordered()->limit(10)->get();
+        $categories = Schema::hasTable('faq_categories')
+            ? FaqCategory::query()->active()->ordered()->with(['activeFaqs'])->get()
+            : collect();
+        $popularFaqs = Schema::hasTable('faqs')
+            ? Faq::query()->active()->popular()->ordered()->limit(10)->get()
+            : collect();
 
-        if ($q !== '') {
+        if ($q !== '' && Schema::hasTable('faqs')) {
             $escaped = addcslashes($q, '%_\\');
             $like = '%'.strtolower($escaped).'%';
             $popularFaqs = Faq::query()->active()

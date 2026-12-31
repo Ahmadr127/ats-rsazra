@@ -92,12 +92,12 @@
                 </div>
               </div>
               <div id="career-main-topbar" data-rtl="ltr" class="sticky top-0 z-[1000]">
-                <header class="flex flex-[0_0_auto] justify-between items-center bg-white border-b border-[rgba(0,0,0,0.1)] px-[8%] z-[1000] transition duration-[0.3s] ease-[cubic-bezier(0.215,0.61,0.355,1)] leading-[64px] max-[64em]:px-[5%] max-[64em]:h-[3.5rem]!" style="width: 100%; height: 4.375rem;">
-                  <div class="flex flex-wrap justify-between" style="width: 100%;">
-                    <div class="relative min-h-px shrink-0">
-                      <div>
-                        <a href="https://rsazra.co.id"><img class="h-[2.25rem] w-auto" src="/images/logo.png" height="40" width="37" alt="RS Azra"></a>
-                      </div>
+                <header class="flex flex-[0_0_auto] justify-between items-center bg-white border-b border-[rgba(0,0,0,0.1)] px-[8%] z-[1000] transition duration-[0.3s] ease-[cubic-bezier(0.215,0.61,0.355,1)] max-[64em]:px-[5%] max-[64em]:h-[3.5rem]!" style="width: 100%; height: 4.375rem;">
+                  <div class="flex w-full flex-wrap items-center justify-between">
+                    <div class="relative flex min-h-px shrink-0 items-center">
+                      <a href="https://rsazra.co.id" class="inline-flex items-center leading-none">
+                        <img class="block h-[2.25rem] w-auto" src="/images/logo.png" height="40" width="37" alt="RS Azra">
+                      </a>
                     </div>
                     <div class="relative min-h-px shrink-0 mr-auto ml-[2.5rem] max-[62em]:ml-0 max-[64em]:hidden">
                       <nav>
